@@ -1,0 +1,972 @@
+/* ============================================================================
+   CF STEVE — DEDICATED MOBILE UI (100% scoped under body.cf-mobile)
+   PC/Desktop layout is completely untouched.
+   ============================================================================ */
+
+/* Keep mobile-only UI elements hidden on Desktop PC */
+body:not(.cf-mobile) #btn-mobile-fs,
+body:not(.cf-mobile) #mobile-orient-bar,
+body:not(.cf-mobile) #cf-mobile-controls,
+body:not(.cf-mobile) #btn-mobile-layout-lobby,
+body:not(.cf-mobile) #cf-esc-mobile-layout {
+    display: none !important;
+}
+
+body.cf-mobile {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+}
+
+/* Mobile Portrait Full-Screen Rotate-to-Landscape UI */
+body.cf-mobile #mobile-orient-bar {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    background: radial-gradient(circle at 50% 35%, rgba(255, 145, 25, 0.16), rgba(7, 10, 16, 0.96) 65%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+body.cf-mobile .mob-orient-card {
+    width: min(360px, 92vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 26px 22px 22px;
+    background: linear-gradient(180deg, rgba(20, 26, 36, 0.96), rgba(10, 14, 21, 0.98));
+    border: 1.5px solid rgba(255, 179, 56, 0.78);
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 224, 150, 0.22);
+}
+body.cf-mobile .mob-orient-anim {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 159, 26, 0.16), rgba(12, 16, 24, 0.45));
+    border: 1px solid rgba(255, 179, 56, 0.42);
+}
+body.cf-mobile .mob-phone-svg {
+    width: 48px;
+    height: 48px;
+    animation: cfRotatePhone 2.2s ease-in-out infinite;
+    transform-origin: center;
+}
+body.cf-mobile .mob-rotate-arrow {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 28px;
+    height: 28px;
+}
+@keyframes cfRotatePhone {
+    0%, 20% { transform: rotate(0deg); }
+    55%, 80% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+}
+body.cf-mobile .mob-orient-title {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    color: #ffd369;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+body.cf-mobile #mobile-orient-msg {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #c5d4e8;
+    max-width: 290px;
+}
+body.cf-mobile .mob-orient-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 6px;
+}
+body.cf-mobile #btn-mobile-orient-go {
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #ff9f1a, #ff6b00);
+    color: #111;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    box-shadow: 0 6px 18px rgba(255, 130, 0, 0.35);
+    cursor: pointer;
+}
+
+/* Auth Screen on Mobile (fits both portrait & short 360px landscape) */
+body.cf-mobile #auth-screen {
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow-y: auto;
+}
+body.cf-mobile .auth-card {
+    width: min(410px, 95vw);
+    padding: 16px 18px;
+}
+body.cf-mobile .auth-card input {
+    font-size: 15px;
+    min-height: 40px;
+}
+@media (max-height: 540px) {
+    body.cf-mobile .auth-corner-brand {
+        display: none;
+    }
+    body.cf-mobile .auth-card {
+        padding: 10px 14px;
+    }
+    body.cf-mobile .auth-brand {
+        margin-bottom: 8px;
+    }
+    body.cf-mobile .badge-cf {
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+    }
+    body.cf-mobile .auth-brand h1 {
+        font-size: 16px;
+    }
+    body.cf-mobile .auth-tabs {
+        margin-bottom: 8px;
+    }
+    body.cf-mobile .auth-tabs button {
+        padding: 6px;
+        font-size: 12px;
+    }
+    body.cf-mobile label {
+        margin-bottom: 6px;
+    }
+    body.cf-mobile .auth-card input {
+        padding: 6px 10px;
+        min-height: 34px;
+        font-size: 14px;
+    }
+    body.cf-mobile .auth-note {
+        margin-top: 6px;
+        font-size: 11px;
+    }
+}
+
+/* Portal Topbar on Mobile */
+body.cf-mobile #portal {
+    width: 100%;
+    max-width: 100vw;
+    min-height: 100dvh;
+}
+body.cf-mobile.cf-landscape #portal {
+    height: 100dvh;
+    overflow: hidden;
+}
+body.cf-mobile.cf-portrait #portal {
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+body.cf-mobile .cf-topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 5px max(10px, env(safe-area-inset-right)) 5px max(10px, env(safe-area-inset-left));
+    min-height: 44px;
+}
+body.cf-mobile .top-left {
+    min-width: 0;
+    flex-shrink: 0;
+}
+body.cf-mobile .cf-gnb-mark {
+    height: 20px;
+}
+body.cf-mobile .top-sub {
+    font-size: 9px;
+}
+body.cf-mobile .cf-nav {
+    margin-left: 2px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+body.cf-mobile .cf-nav::-webkit-scrollbar {
+    display: none;
+}
+body.cf-mobile .nav-btn {
+    height: 30px;
+    min-width: 92px;
+    padding: 0 10px;
+    font-size: 10px;
+    flex-shrink: 0;
+}
+body.cf-mobile .nav-btn[data-nav="storage"],
+body.cf-mobile .nav-btn[data-nav="shop"],
+body.cf-mobile .nav-btn[data-nav="gacha"] {
+    width: 82px;
+    min-width: 82px;
+    height: 30px;
+}
+body.cf-mobile .top-actions {
+    flex-shrink: 0;
+    gap: 5px;
+}
+body.cf-mobile #btn-mobile-fs {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 3px;
+    border: 1px solid #4c5f78;
+    background: rgba(24, 34, 48, 0.9);
+    color: #9cd4ff;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+body.cf-mobile .btn-logout {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+}
+
+/* Scrollable Portal Views inside 100dvh */
+body.cf-mobile .portal-body {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px max(10px, env(safe-area-inset-right)) 10px max(10px, env(safe-area-inset-left));
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
+    min-height: 0;
+}
+body.cf-mobile .rooms-main,
+body.cf-mobile .user-sidebar,
+body.cf-mobile .bag-sidebar,
+body.cf-mobile .storage-main {
+    min-width: 0;
+}
+
+/* Mobile Landscape Lobby / Rooms Split */
+body.cf-mobile.cf-landscape .rooms-layout {
+    grid-template-columns: 200px 1fr;
+    gap: 10px;
+    align-items: stretch;
+}
+body.cf-mobile.cf-portrait .rooms-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+body.cf-mobile.cf-portrait .portal-body {
+    overflow: visible;
+}
+body.cf-mobile .cf-panel {
+    padding: 9px;
+}
+body.cf-mobile .panel-tab {
+    margin: -9px 0 7px -9px;
+    padding: 3px 10px;
+    font-size: 10px;
+}
+body.cf-mobile .user-hero-row {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+}
+body.cf-mobile .p-rank-icon {
+    width: 34px;
+    height: 34px;
+}
+body.cf-mobile .p-identity strong {
+    font-size: 13px;
+}
+body.cf-mobile .user-stats-table {
+    margin-bottom: 6px;
+}
+body.cf-mobile .user-stats-table > div {
+    grid-template-columns: 74px 1fr;
+    font-size: 11px;
+}
+body.cf-mobile .user-stats-table dt,
+body.cf-mobile .user-stats-table dd {
+    padding: 4px 6px;
+}
+body.cf-mobile .online-reward-box {
+    padding: 6px 8px;
+}
+@media (max-height: 540px) {
+    body.cf-mobile .hot-news-card {
+        display: none;
+    }
+}
+
+/* Right Channel & Room Browser */
+body.cf-mobile .rooms-main,
+body.cf-mobile .bag-sidebar,
+body.cf-mobile .storage-main {
+    padding: 10px;
+}
+body.cf-mobile .section-head {
+    margin-bottom: 8px;
+    gap: 6px;
+}
+body.cf-mobile .section-head h2 {
+    font-size: 14px;
+}
+body.cf-mobile .channel-table-head,
+body.cf-mobile .ch-row {
+    grid-template-columns: 1fr 86px 76px;
+    padding: 7px 10px;
+}
+body.cf-mobile .ch-name {
+    font-size: 13px;
+}
+body.cf-mobile .ch-enter-btn {
+    width: 72px;
+    height: 30px;
+}
+body.cf-mobile .room-table th,
+body.cf-mobile .room-table td {
+    padding: 5px 5px;
+    font-size: 11px;
+    white-space: normal;
+    line-height: 1.25;
+}
+body.cf-mobile .room-table th:first-child,
+body.cf-mobile .room-table td:first-child {
+    display: none;
+}
+body.cf-mobile .room-table td:last-child {
+    white-space: nowrap;
+    text-align: right;
+}
+body.cf-mobile .room-table [data-join-room] {
+    padding: 5px 8px;
+    font-size: 11px;
+}
+body.cf-mobile #btn-open-create-room {
+    width: 96px;
+    height: 34px;
+}
+
+/* Mobile Waiting Room (#room-wait) */
+body.cf-mobile #room-wait {
+    padding: 9px;
+}
+body.cf-mobile .rw-map-banner {
+    padding: 6px 8px;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+body.cf-mobile #rw-map-thumb {
+    width: 96px;
+    height: 48px;
+}
+body.cf-mobile .rw-map-meta strong {
+    font-size: 13px;
+}
+body.cf-mobile .rw-map-meta small {
+    font-size: 11px;
+}
+body.cf-mobile .rw-settings {
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 6px;
+    margin-bottom: 8px;
+}
+body.cf-mobile .rw-settings input,
+body.cf-mobile .rw-settings select,
+body.cf-mobile .create-room-panel input,
+body.cf-mobile .create-room-panel select {
+    height: 32px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+body.cf-mobile .rw-teams {
+    gap: 8px;
+    margin-bottom: 8px;
+}
+body.cf-mobile.cf-portrait .rw-teams {
+    grid-template-columns: 1fr;
+}
+body.cf-mobile .team-head {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    font-size: 11px;
+}
+body.cf-mobile .team-list {
+    max-height: 145px;
+    padding: 0 6px;
+    font-size: 12px;
+}
+body.cf-mobile .team-list li {
+    padding: 5px 7px;
+}
+body.cf-mobile .rw-bag-preview {
+    gap: 6px;
+    padding: 6px;
+    margin-bottom: 8px;
+}
+body.cf-mobile.cf-portrait .rw-bag-preview {
+    grid-template-columns: repeat(2, 1fr);
+}
+body.cf-mobile .bag-mini {
+    padding: 5px;
+    gap: 5px;
+    font-size: 11px;
+}
+body.cf-mobile .bag-mini img {
+    height: 22px;
+    max-width: 44px;
+}
+body.cf-mobile .rw-footer {
+    gap: 10px;
+}
+body.cf-mobile .chk {
+    font-size: 11.5px;
+}
+body.cf-mobile .btn-start {
+    width: 104px;
+    height: 40px;
+}
+
+/* Storage, Shop & Gacha on Mobile */
+body.cf-mobile.cf-landscape .storage-layout {
+    grid-template-columns: 220px 1fr;
+    gap: 10px;
+}
+body.cf-mobile.cf-portrait .storage-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+@media (max-height: 540px) {
+    body.cf-mobile .inv-personal-box {
+        display: none;
+    }
+}
+body.cf-mobile .bag-slot-card {
+    grid-template-columns: 78px 1fr;
+    gap: 7px;
+    padding: 4px 6px;
+}
+body.cf-mobile .bag-slot-thumb {
+    width: 78px;
+    height: 40px;
+}
+body.cf-mobile .bag-slot-card img {
+    max-width: 70px;
+    max-height: 34px;
+}
+body.cf-mobile .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+}
+body.cf-mobile .filter-pills::-webkit-scrollbar {
+    display: none;
+}
+body.cf-mobile .pill {
+    white-space: nowrap;
+    padding: 5px 9px;
+    font-size: 11px;
+}
+body.cf-mobile .inv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+body.cf-mobile.cf-portrait .inv-grid {
+    grid-template-columns: 1fr;
+}
+body.cf-mobile .inv-card {
+    min-height: 88px;
+    padding: 6px 8px;
+}
+body.cf-mobile .inv-card-media {
+    min-height: 70px;
+    padding: 4px;
+}
+body.cf-mobile .inv-card-media img {
+    max-height: 54px;
+}
+body.cf-mobile .inv-title {
+    font-size: 11.5px;
+}
+body.cf-mobile .weapon-grid {
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 8px;
+}
+body.cf-mobile .wpn-card {
+    padding: 8px;
+    gap: 5px;
+}
+body.cf-mobile .wpn-img-wrap {
+    height: 58px;
+}
+body.cf-mobile .wpn-img-wrap img {
+    max-height: 52px;
+}
+body.cf-mobile .capsule-grid {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+}
+
+/* Loading Screen on Mobile */
+body.cf-mobile .loading-top-info {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    padding: 5px 10px;
+}
+body.cf-mobile .loading-brand {
+    font-size: 13px;
+}
+body.cf-mobile .loading-map {
+    font-size: 12px;
+}
+body.cf-mobile .load-box {
+    width: min(560px, 94vw);
+    margin-bottom: max(14px, env(safe-area-inset-bottom));
+    padding: 10px 14px;
+}
+body.cf-mobile .load-box h2 {
+    font-size: 13px;
+}
+
+/* ============================================================================
+   MOBILE IN-GAME HUD — CrossFire Legends Inspired Layout (cf_mobile_ref.jpg)
+   ============================================================================ */
+body.cf-mobile .cf-radar-wrap {
+    top: max(4px, env(safe-area-inset-top));
+    left: max(48px, calc(env(safe-area-inset-left) + 46px));
+    gap: 2px;
+}
+body.cf-mobile .cf-radar {
+    width: 62px;
+    height: 62px;
+}
+body.cf-mobile .cf-rank-badge {
+    display: none;
+}
+body.cf-mobile .cf-top-score {
+    top: max(3px, env(safe-area-inset-top));
+    transform: translateX(-50%) scale(0.76);
+    transform-origin: top center;
+}
+body.cf-mobile .cf-topright-wrap {
+    top: 72px;
+    left: max(8px, env(safe-area-inset-left));
+    right: auto;
+    max-width: 215px;
+    align-items: flex-start;
+}
+body.cf-mobile .cf-kd-header {
+    padding: 2px 6px;
+    gap: 6px;
+    font-size: 9px;
+}
+body.cf-mobile .cf-brand-tag {
+    display: none;
+}
+body.cf-mobile .kf-item {
+    font-size: 9.5px;
+    padding: 2px 5px;
+}
+
+/* CF Mobile HP / Armor Bar bottom-left-center (next to crouch & joystick) */
+body.cf-mobile .cf-player-box {
+    left: max(165px, calc(env(safe-area-inset-left) + 165px));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    height: 48px;
+    width: 186px;
+    background: rgba(10, 14, 22, 0.56);
+    border-radius: 4px;
+}
+body.cf-mobile .cf-portrait {
+    width: 48px;
+}
+body.cf-mobile .cf-portrait-name {
+    font-size: 8px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 2px;
+}
+body.cf-mobile .cf-vitals {
+    padding: 3px 7px;
+}
+body.cf-mobile .cf-ace-row {
+    display: flex;
+    gap: 4px;
+}
+body.cf-mobile .cf-ace-txt {
+    font-size: 9px;
+}
+body.cf-mobile .cf-stat-val {
+    font-size: 13px;
+}
+body.cf-mobile .cf-weapon-box {
+    display: none !important;
+}
+
+/* Chat messages centered bottom, hint hidden (opened via top-left Chat icon) */
+body.cf-mobile #cf-chat-wrap {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(56px, calc(env(safe-area-inset-bottom) + 56px));
+    top: auto;
+    width: min(250px, 38vw);
+}
+body.cf-mobile .cf-chat-hint {
+    display: none;
+}
+body.cf-mobile .cf-chat-row {
+    font-size: 10px;
+    padding: 2px 6px;
+}
+body.cf-mobile .cf-bag-prompt,
+body.cf-mobile #cf-settings-btn,
+body.cf-mobile #cf-menu-btn {
+    display: none !important;
+}
+body.cf-mobile #cf-killmark {
+    bottom: 58px;
+    transform: translateX(-50%) scale(0.7);
+    transform-origin: bottom center;
+}
+
+/* Custom Drag-Customizable CF Mobile Controls Overlay */
+body.cf-mobile #cf-mobile-controls {
+    position: fixed;
+    inset: 0;
+    z-index: 24;
+    pointer-events: none;
+}
+body.cf-mobile .cf-radar-box,
+body.cf-mobile .cf-player-box,
+body.cf-mobile .cf-top-score,
+body.cf-mobile .cf-killfeed,
+body.cf-mobile .cf-killmark,
+body.cf-mobile .cf-chat-wrap:not(.open) {
+    pointer-events: none !important;
+}
+.cf-aim-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: auto;
+    touch-action: none;
+}
+.cf-mob-ctrl {
+    position: absolute;
+    z-index: 2;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+}
+.cf-joy-ring {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 40%, rgba(16, 22, 32, 0.42) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.34);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.45);
+    display: grid;
+    place-items: center;
+}
+.cf-joy-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.55), rgba(145, 165, 190, 0.32));
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+    transition: transform 0.03s linear;
+}
+.cf-mob-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(14, 19, 28, 0.48);
+    border: 1.8px solid rgba(255, 255, 255, 0.45);
+    color: rgba(255, 255, 255, 0.92);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 0 10px rgba(255, 255, 255, 0.08);
+}
+.cf-mob-circle svg {
+    width: 24px;
+    height: 24px;
+}
+.cf-mob-circle.sm {
+    width: 34px;
+    height: 34px;
+}
+.cf-mob-circle.sm svg {
+    width: 18px;
+    height: 18px;
+}
+.cf-mob-circle.big.fire {
+    width: 74px;
+    height: 74px;
+    border-width: 2.2px;
+    border-color: rgba(255, 210, 125, 0.72);
+    background: radial-gradient(circle, rgba(255, 155, 45, 0.22), rgba(12, 16, 24, 0.52));
+}
+.cf-mob-circle.big.fire svg {
+    width: 36px;
+    height: 36px;
+}
+.cf-mob-ctrl.is-pressed .cf-mob-circle,
+.cf-mob-ctrl.is-toggled .cf-mob-circle {
+    border-color: #ffb338;
+    background: rgba(255, 155, 35, 0.38);
+    color: #fff;
+    transform: scale(0.95);
+}
+.cf-mob-pill {
+    padding: 5px 10px;
+    border-radius: 14px;
+    background: rgba(12, 17, 26, 0.62);
+    border: 1.5px solid rgba(255, 255, 255, 0.38);
+    color: #eaf2fc;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+}
+
+/* CF Legends Top-Right Weapon Switcher Cards */
+.cf-mob-wpn-dock {
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+}
+.cf-mw-col-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.cf-mw-card {
+    position: relative;
+    width: 126px;
+    height: 32px;
+    padding: 2px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(16, 22, 32, 0.42), rgba(16, 22, 32, 0.72));
+    color: #dfe9f7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    cursor: pointer;
+}
+.cf-mw-card.active {
+    border-color: rgba(255, 195, 75, 0.85);
+    background: linear-gradient(90deg, rgba(255, 165, 45, 0.24), rgba(20, 26, 36, 0.78));
+    color: #fff;
+}
+.cf-mw-card img {
+    max-width: 66px;
+    max-height: 24px;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px #000);
+}
+.cf-mw-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.05;
+    min-width: 0;
+}
+.cf-mw-meta span {
+    font-size: 8px;
+    color: #b7c8de;
+    max-width: 52px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cf-mw-meta strong {
+    font-size: 11px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+.cf-mw-col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.cf-mw-mini {
+    width: 44px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 2px;
+    background: rgba(16, 22, 32, 0.62);
+    color: #cbd9eb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.cf-mw-mini.active {
+    border-color: #ffb338;
+    background: rgba(255, 165, 45, 0.3);
+    color: #fff;
+}
+.cf-mw-mini img {
+    max-width: 34px;
+    max-height: 18px;
+    object-fit: contain;
+}
+
+/* Interactive Drag-and-Drop Mobile Layout Customizer */
+#cf-touch-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: linear-gradient(rgba(6, 10, 16, 0.72), rgba(6, 10, 16, 0.8)), url('/suic-ui/LOADING/BLACKTOWN_GR.png') center/cover no-repeat;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    touch-action: none;
+}
+#cf-editor-bar {
+    position: relative;
+    z-index: 5;
+    margin: 6px auto 0;
+    width: min(760px, 96vw);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 10px;
+    background: rgba(14, 19, 28, 0.94);
+    border: 1.5px solid #ffb338;
+    border-radius: 6px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85);
+}
+.ed-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 110px;
+}
+.ed-info strong {
+    font-size: 12px;
+    color: #ffd369;
+}
+.ed-info span {
+    font-size: 10px;
+    color: #9cb4cf;
+    font-variant-numeric: tabular-nums;
+}
+.ed-slider {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 11px;
+    color: #dbe6f5;
+}
+.ed-slider span {
+    margin: 0;
+    white-space: nowrap;
+}
+.ed-slider b {
+    color: #ffb338;
+}
+.ed-slider input[type="range"] {
+    width: 82px;
+    accent-color: #ff9f1a;
+}
+.ed-btns {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.ed-btn {
+    padding: 5px 9px;
+    border-radius: 4px;
+    border: 1px solid #4c5e75;
+    background: #1d2634;
+    color: #e4eef9;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.ed-btn.primary {
+    border-color: #ffb338;
+    background: linear-gradient(90deg, #ff9f1a, #ff6b00);
+    color: #111;
+    font-weight: 800;
+}
+#cf-editor-stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+.editor-item {
+    cursor: grab;
+    outline: 1.5px dashed rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+}
+.editor-item.is-selected {
+    outline: 2px solid #ffb338;
+    box-shadow: 0 0 18px rgba(255, 179, 56, 0.65);
+    z-index: 4;
+}
+.editor-item .ed-tag {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(8, 12, 18, 0.9);
+    color: #ffd369;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* Mobile Modals (ESC, Bag, Scoreboard, MatchEnd) fit cleanly in 360px height */
+body.cf-mobile #cf-esc-menu,
+body.cf-mobile #cf-drawer,
+body.cf-mobile #cf-scoreboard,
+body.cf-mobile #cf-matchend {
+    max-height: 92dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+body.cf-mobile .esc-body {
+    padding: 10px 12px;
+    gap: 8px;
+}
+body.cf-mobile .esc-row {
+    grid-template-columns: 145px 1fr;
+    font-size: 12px;
+    gap: 8px;
+}
+body.cf-mobile .cf-bag-slot.big {
+    height: 82px;
+}
+body.cf-mobile .cf-bag-slot.sm {
+    height: 66px;
+}

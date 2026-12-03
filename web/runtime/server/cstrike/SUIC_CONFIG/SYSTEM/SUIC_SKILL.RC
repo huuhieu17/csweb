@@ -1,0 +1,18 @@
+﻿
+[speed]
+level= 1
+name= 暴走
+multi= 0.5
+fov= 300
+
+[speed]
+level= 2
+name= 高级暴走
+multi= 1.3
+fov= 105
+
+[speed]
+level= 3
+name= 超级暴走
+multi= 1.5
+fov= 110

@@ -1,0 +1,550 @@
+import type { Xash3D, Xash3DOptions } from 'xash3d-fwgs';
+import xashURL from 'xash3d-fwgs/xash.wasm?url';
+import webgl2URL from 'xash3d-fwgs/libref_webgl2.wasm?url';
+import filesystemURL from 'xash3d-fwgs/filesystem_stdio.wasm?url';
+import valveExtrasURL from 'xash3d-fwgs/extras.pk3?url';
+import clientURL from '@cs16/cl_dlls/client_emscripten_wasm32.wasm?url';
+import menuURL from '@cs16/cl_dlls/menu_emscripten_wasm32.wasm?url';
+import serverURL from '@cs16/dlls/cs_emscripten_wasm32.wasm?url';
+import csExtrasURL from '@cs16/extras.pk3?url';
+
+export const SERVER_ADDRESS = '127.0.0.1:8080';
+export const SERVER_IP: [number, number, number, number] = [127, 0, 0, 1];
+export const SERVER_PORT = 8080;
+
+type FS = NonNullable<Xash3D['em']>['FS'];
+
+let engineAlive = false;
+export const isEngineAlive = () => engineAlive;
+
+const engineLines: string[] = [];
+function logEngine(line: string) {
+    engineLines.push(line);
+    if (engineLines.length > 80) engineLines.shift();
+}
+export const engineLogTail = () => engineLines.join('\n');
+
+let abortHandler: ((reason: string) => void) | null = null;
+export function onEngineAbort(fn: (reason: string) => void) {
+    abortHandler = fn;
+}
+
+const QUIT_MARKER = 'ckoggy_web_quit';
+let quitHandler: (() => void) | null = null;
+export function onEngineQuit(fn: () => void) {
+    quitHandler = fn;
+}
+
+let mapChangeHandler: ((map: string) => void) | null = null;
+export function onEngineMapRequest(fn: (map: string) => void) {
+    mapChangeHandler = fn;
+}
+
+function watchEngineOutput(line: string) {
+    const text = line.replace(/^\[\d\d:\d\d:\d\d\]\s*/, '').trim();
+    if (text === QUIT_MARKER) {
+        setTimeout(() => quitHandler?.(), 0);
+    } else if (line.includes('Issuing host shutdown')) {
+        engineDied(line.trim());
+    }
+    const missingMap = line.match(/maps\/([^\s/]+)\.bsp not found/i);
+    if (missingMap) {
+        mapChangeHandler?.(missingMap[1]);
+    }
+}
+
+function engineDied(reason: string) {
+    const wasAlive = engineAlive;
+    engineAlive = false;
+    logEngine(`[web] engine stopped: ${reason}`);
+    if (wasAlive) abortHandler?.(reason);
+}
+
+const nativeAlert = window.alert.bind(window);
+window.alert = (message?: unknown) => {
+    const text = String(message ?? '');
+    if (/^(Xash|Host) Error/.test(text)) {
+        engineDied(text.replace(/\s+/g, ' ').trim());
+        return;
+    }
+    nativeAlert(text);
+};
+
+window.addEventListener('error', (e) => {
+    if (e.error === Infinity) engineDied('Uncaught engine longjmp');
+    else if (e.error instanceof WebAssembly.RuntimeError) engineDied(`WASM error: ${e.error.message}`);
+});
+window.addEventListener('unhandledrejection', (e) => {
+    if (e.reason === Infinity) engineDied('Uncaught engine rejection');
+});
+
+export function engineOptions(canvas: HTMLCanvasElement): Xash3DOptions {
+    return {
+        canvas,
+        arguments: ['-windowed', '-game', 'cstrike'],
+        libraries: {
+            filesystem: filesystemURL,
+            xash: xashURL,
+            menu: menuURL,
+            server: serverURL,
+            client: clientURL,
+            render: { gl4es: webgl2URL },
+        },
+        dynamicLibraries: ['dlls/cs_emscripten_wasm32.wasm', '/rodir/filesystem_stdio.wasm'],
+        filesMap: {
+            'dlls/cs_emscripten_wasm32.wasm': serverURL,
+            '/rodir/filesystem_stdio.wasm': filesystemURL,
+        },
+        module: {
+            elementPointerLock: true,
+            print: (s: string) => {
+                logEngine(s);
+                watchEngineOutput(s);
+                console.log(s);
+            },
+            printErr: (s: string) => {
+                logEngine(s);
+                watchEngineOutput(s);
+                console.warn(s);
+            },
+            onAbort: (what: unknown) => {
+                const reason = String(what);
+                logEngine(`ABORT: ${reason}`);
+                engineDied(reason);
+            },
+            instantiateWasm: (imports: WebAssembly.Imports, receive: (i: WebAssembly.Instance, m: WebAssembly.Module) => void) => {
+                (imports.env as Record<string, unknown>).emscripten_sleep = () => undefined;
+                WebAssembly.instantiateStreaming(fetch(xashURL), imports)
+                    .catch(() => fetch(xashURL).then(r => r.arrayBuffer()).then(b => WebAssembly.instantiate(b, imports)))
+                    .then(({ instance, module }) => receive(instance, module))
+                    .catch((e) => {
+                        const msg = `Failed to load WASM engine: ${(e as Error).message}`;
+                        logEngine(msg);
+                        abortHandler?.(msg);
+                    });
+                return {};
+            },
+        } as never,
+    };
+}
+
+export function fetchExtras(): Promise<[ArrayBuffer, ArrayBuffer]> {
+    return Promise.all([
+        fetch(valveExtrasURL).then(r => r.arrayBuffer()),
+        fetch(csExtrasURL).then(r => r.arrayBuffer()),
+    ]);
+}
+
+const suicSoundCaseMap = new Map<string, string>();
+
+function patchMdlViewOffset(relPath: string, data: Uint8Array) {
+    if (!/\.mdl$/i.test(relPath) || data.length < 260) return;
+    if (data[0] !== 0x49 || data[1] !== 0x44 || data[2] !== 0x53 || data[3] !== 0x54) return;
+    if (/\/PV-[^/]+\.mdl$/i.test(relPath)) {
+        const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
+        const numBones = dv.getInt32(140, true);
+        const boneIdx = dv.getInt32(144, true);
+        if (numBones >= 1 && boneIdx > 0 && boneIdx + 112 <= data.length) {
+            const isNear = /\/NEAR\//i.test(relPath);
+            const pullX = isNear ? -4.0 : -8.5;
+            const dropZ = isNear ? -0.8 : -2.2;
+            dv.setFloat32(boneIdx + 64, dv.getFloat32(boneIdx + 64, true) + pullX, true);
+            dv.setFloat32(boneIdx + 72, dv.getFloat32(boneIdx + 72, true) + dropZ, true);
+        }
+    }
+    // Normalize Windows backslashes in embedded QC event sound paths (e.g. ..\SUIC_SOUNDS\THROW\...)
+    if (relPath.toLowerCase().includes('suic_models/')) {
+        const txt = new TextDecoder('latin1').decode(data);
+        const re = /SUIC_SOUNDS[\\/][^\0\r\n"']+\.wav/gi;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(txt)) !== null) {
+            const norm = m[0].replace(/\\/g, '/');
+            const actual = suicSoundCaseMap.get(norm.toLowerCase()) || norm;
+            if (actual.length === m[0].length) {
+                for (let j = 0; j < actual.length; j++) {
+                    data[m.index + j] = actual.charCodeAt(j);
+                }
+            } else if (norm !== m[0]) {
+                for (let j = 0; j < norm.length; j++) {
+                    data[m.index + j] = norm.charCodeAt(j);
+                }
+            }
+        }
+    }
+}
+
+export function createFsSink(fs: FS) {
+    const dirs = new Set<string>();
+    const stats = { files: 0, bytes: 0 };
+    const sink = (name: string, data: Uint8Array) => {
+        const p = `/rodir/${name}`;
+        const dir = p.slice(0, p.lastIndexOf('/'));
+        if (!dirs.has(dir)) {
+            fs.mkdirTree(dir, 0o777);
+            dirs.add(dir);
+        }
+        patchMdlViewOffset(name, data);
+        fs.writeFile(p, data, { canOwn: true });
+        if (name.toLowerCase().startsWith('cstrike/suic_sounds/')) {
+            const relAfterCstrike = name.slice('cstrike/'.length);
+            suicSoundCaseMap.set(relAfterCstrike.toLowerCase(), relAfterCstrike);
+        }
+        stats.files++;
+        stats.bytes += data.length;
+    };
+    return { sink, stats };
+}
+
+export function mountExtras(fs: FS, [valveExtras, csExtras]: [ArrayBuffer, ArrayBuffer]) {
+    fs.mkdirTree('/rodir/valve', 0o777);
+    fs.mkdirTree('/rodir/cstrike', 0o777);
+    fs.mkdirTree('/rodir/cstrike/maps', 0o777);
+    fs.mkdirTree('/rodir/cstrike/sound', 0o777);
+    fs.writeFile('/rodir/valve/extras.pk3', new Uint8Array(valveExtras), { canOwn: true });
+    fs.writeFile('/rodir/cstrike/extras.pk3', new Uint8Array(csExtras), { canOwn: true });
+    // Ensure WASM client loads cs16-client WASM binaries instead of Windows metamod.dll
+    fs.writeFile('/rodir/cstrike/liblist.gam', [
+        'game "CF Steve Web"',
+        'version "1.0"',
+        'type "multiplayer_only"',
+        'cldll "1"',
+        'mpentity "info_player_start"',
+        'gamedll "dlls/cs.dll"',
+        'gamedll_linux "dlls/cs.so"',
+        '',
+    ].join('\n'));
+    for (const [upper, lower] of [
+        ['SUIC_SOUNDS', 'suic_sounds'],
+        ['SUIC_MODELS', 'suic_models'],
+        ['SUIC_SPRITES', 'suic_sprites'],
+        ['NAI_SPRS', 'nai_sprs'],
+    ]) {
+        try {
+            if (fs.analyzePath(`/rodir/cstrike/${upper}`).exists && !fs.analyzePath(`/rodir/cstrike/${lower}`).exists) {
+                fs.symlink(`/rodir/cstrike/${upper}`, `/rodir/cstrike/${lower}`);
+            }
+        } catch { /* ignore */ }
+    }
+    try {
+        if (fs.analyzePath('/rodir/cstrike/SUIC_SOUNDS').exists) {
+            if (!fs.analyzePath('/rodir/cstrike/sound/suic_sounds').exists) {
+                fs.symlink('/rodir/cstrike/SUIC_SOUNDS', '/rodir/cstrike/sound/suic_sounds');
+            }
+            if (!fs.analyzePath('/rodir/cstrike/sound/SUIC_SOUNDS').exists) {
+                fs.symlink('/rodir/cstrike/SUIC_SOUNDS', '/rodir/cstrike/sound/SUIC_SOUNDS');
+            }
+        }
+    } catch { /* ignore */ }
+    fs.chdir('/rodir');
+}
+
+export function writeMapFile(fs: FS, mapName: string, data: Uint8Array) {
+    fs.mkdirTree('/rodir/cstrike/maps', 0o777);
+    fs.writeFile(`/rodir/cstrike/maps/${mapName}.bsp`, data, { canOwn: true });
+}
+
+function parseBmp8(bmp: Uint8Array): { w: number; h: number; pixels: Uint8Array; palRgb: Uint8Array } | null {
+    if (bmp.length < 1078 || bmp[0] !== 0x42 || bmp[1] !== 0x4d) return null;
+    const dv = new DataView(bmp.buffer, bmp.byteOffset, bmp.byteLength);
+    const pxOff = dv.getUint32(10, true);
+    const w = dv.getInt32(18, true);
+    const hRaw = dv.getInt32(22, true);
+    const bpp = dv.getUint16(28, true);
+    const h = Math.abs(hRaw);
+    if (bpp !== 8 || w <= 0 || h <= 0 || pxOff + w * h > bmp.length) return null;
+
+    const palRgb = new Uint8Array(256 * 3);
+    for (let i = 0; i < 256; i++) {
+        const bi = 54 + i * 4;
+        palRgb[i * 3] = bmp[bi + 2];
+        palRgb[i * 3 + 1] = bmp[bi + 1];
+        palRgb[i * 3 + 2] = bmp[bi];
+    }
+    const pixels = new Uint8Array(w * h);
+    if (hRaw > 0) {
+        for (let y = 0; y < h; y++) {
+            const srcY = h - 1 - y;
+            pixels.set(bmp.subarray(pxOff + srcY * w, pxOff + (srcY + 1) * w), y * w);
+        }
+    } else {
+        pixels.set(bmp.subarray(pxOff, pxOff + w * h));
+    }
+    return { w, h, pixels, palRgb };
+}
+
+export function patchMdlHands(
+    fs: FS,
+    mdlRelPath: string,
+    armBmp: Uint8Array | null,
+    handBmp: Uint8Array | null,
+    isFemale = false,
+    team = 1,
+) {
+    if (!mdlRelPath) return;
+    const full = `/rodir/cstrike/${mdlRelPath}`;
+    let raw: Uint8Array;
+    try {
+        raw = fs.readFile(full) as Uint8Array;
+    } catch {
+        return;
+    }
+    if (raw.length < 212 || raw[0] !== 0x49 || raw[1] !== 0x44 || raw[2] !== 0x53 || raw[3] !== 0x54) return;
+    const mdl = raw.slice();
+    const dv = new DataView(mdl.buffer, mdl.byteOffset, mdl.byteLength);
+    const numTex = dv.getInt32(180, true);
+    const texIdx = dv.getInt32(184, true);
+    const arm = armBmp ? parseBmp8(armBmp) : null;
+    const hand = handBmp ? parseBmp8(handBmp) : null;
+    let changed = false;
+
+    for (let i = 0; i < numTex; i++) {
+        const off = texIdx + i * 80;
+        if (off + 80 > mdl.length) break;
+        let name = '';
+        for (let k = 0; k < 64 && mdl[off + k] !== 0; k++) name += String.fromCharCode(mdl[off + k]);
+        const tw = dv.getInt32(off + 68, true);
+        const th = dv.getInt32(off + 72, true);
+        const dataOff = dv.getInt32(off + 76, true);
+        const upper = name.toUpperCase();
+        const src = (upper.includes('FVIEW_ARM_') || upper.includes('_ARM'))
+            ? arm
+            : (upper.includes('FVIEW_HAND_') || upper.includes('_HAND'))
+                ? hand
+                : null;
+        if (src && src.w === tw && src.h === th && dataOff + tw * th + 768 <= mdl.length) {
+            mdl.set(src.pixels, dataOff);
+            mdl.set(src.palRgb, dataOff + tw * th);
+            changed = true;
+        }
+    }
+
+    // Ensure bp[0] submodel 0 (often "blank" in CF PV-*.mdl) renders the matching hand mesh
+    const numBp = dv.getInt32(204, true);
+    const bpIdx = dv.getInt32(208, true);
+    if (numBp >= 1 && bpIdx + 76 <= mdl.length) {
+        let bpName = '';
+        for (let k = 0; k < 64 && mdl[bpIdx + k] !== 0; k++) bpName += String.fromCharCode(mdl[bpIdx + k]);
+        const numModels = dv.getInt32(bpIdx + 64, true);
+        const modelIdx = dv.getInt32(bpIdx + 72, true);
+        if (numModels >= 2 && modelIdx + numModels * 112 <= mdl.length) {
+            const names: string[] = [];
+            for (let m = 0; m < numModels; m++) {
+                const moff = modelIdx + m * 112;
+                let mname = '';
+                for (let k = 0; k < 64 && mdl[moff + k] !== 0; k++) mname += String.fromCharCode(mdl[moff + k]);
+                names.push(mname.toUpperCase());
+            }
+            const isHandsBp = bpName.toUpperCase().includes('HAND')
+                || bpName.toUpperCase().includes('CKOGGY')
+                || names.some(n => n === 'BLANK' || n.includes('HAND') || n.endsWith('_BL') || n.endsWith('_GR'));
+            if (isHandsBp) {
+                const valid = names.map((n, idx) => ({ n, idx })).filter(x => x.n && x.n !== 'BLANK');
+                const pick = (pred: (n: string) => boolean) => valid.find(x => pred(x.n))?.idx ?? -1;
+                let targetIdx = -1;
+                if (isFemale) {
+                    targetIdx = team === 2
+                        ? (pick(n => n.includes('WOMAN') && n.includes('GR')) >= 0 ? pick(n => n.includes('WOMAN') && n.includes('GR')) : pick(n => n.includes('WOMAN')))
+                        : (pick(n => n.includes('WOMAN') && n.includes('BL')) >= 0 ? pick(n => n.includes('WOMAN') && n.includes('BL')) : pick(n => n.includes('WOMAN')));
+                }
+                if (targetIdx < 0) {
+                    targetIdx = team === 2
+                        ? (pick(n => !n.includes('WOMAN') && n.includes('GR')) >= 0 ? pick(n => !n.includes('WOMAN') && n.includes('GR')) : pick(n => !n.includes('WOMAN')))
+                        : (pick(n => !n.includes('WOMAN') && n.includes('BL')) >= 0 ? pick(n => !n.includes('WOMAN') && n.includes('BL')) : pick(n => !n.includes('WOMAN')));
+                }
+                if (targetIdx < 0 && valid.length > 0) targetIdx = valid[0].idx;
+                if (targetIdx > 0) {
+                    mdl.set(mdl.subarray(modelIdx + targetIdx * 112, modelIdx + (targetIdx + 1) * 112), modelIdx);
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    if (suicSoundCaseMap.size > 0) {
+        // Fix case-sensitive MEMFS sound paths embedded inside Half-Life MDL sequence events
+        const mdlTxt = new TextDecoder('latin1').decode(mdl);
+        const re = /SUIC_SOUNDS\/[^\0\r\n"']+\.wav/gi;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(mdlTxt)) !== null) {
+            const actual = suicSoundCaseMap.get(m[0].toLowerCase());
+            if (actual && actual.length === m[0].length && actual !== m[0]) {
+                for (let j = 0; j < actual.length; j++) {
+                    mdl[m.index + j] = actual.charCodeAt(j);
+                }
+                changed = true;
+            }
+        }
+    }
+
+    if (changed) fs.writeFile(full, mdl, { canOwn: true });
+}
+
+const CONFIG_KEY = 'ckoggy:config';
+
+function restoreUserConfig(fs: FS) {
+    try {
+        const saved = localStorage.getItem(CONFIG_KEY);
+        if (!saved) return;
+        fs.mkdirTree('/rodir/cstrike', 0o777);
+        fs.writeFile('/rodir/cstrike/config.cfg', saved);
+    } catch { /* ignore */ }
+}
+
+function saveUserConfig(fs: FS) {
+    try {
+        const data = fs.readFile('/rodir/cstrike/config.cfg', { encoding: 'utf8' }) as string;
+        if (data) localStorage.setItem(CONFIG_KEY, data);
+    } catch { /* ignore */ }
+}
+
+function writeRenderConfig(fs: FS) {
+    let cfg = '';
+    try {
+        cfg = fs.readFile('/rodir/cstrike/opengl.cfg', { encoding: 'utf8' }) as string;
+    } catch { /* ignore */ }
+    fs.mkdirTree('/rodir/cstrike', 0o777);
+    fs.writeFile('/rodir/cstrike/opengl.cfg', `${cfg}
+gl_check_errors "0"
+gl_vbo "1"
+gamma "3.2"
+brightness "3.5"
+texgamma "1.7"
+lightgamma "1.6"
+r_lighting_ambient "0.28"
+gl_overbright "1"
+r_dynamic "1"
+`);
+}
+
+export async function startEngine(x: Xash3D, timeoutMs = 120000) {
+    restoreUserConfig(x.em!.FS);
+    writeRenderConfig(x.em!.FS);
+    const canvas = x.opts.canvas;
+    if (canvas) {
+        canvas.width = canvas.clientWidth || window.innerWidth || 1280;
+        canvas.height = canvas.clientHeight || window.innerHeight || 720;
+    }
+    x.main();
+    const mod = x.em!.Module as { calledRun?: boolean };
+    const t0 = performance.now();
+    while (!mod.calledRun) {
+        if (performance.now() - t0 > timeoutMs) {
+            throw new Error('WASM engine timed out during startup.');
+        }
+        await new Promise(r => setTimeout(r, 50));
+    }
+    engineAlive = true;
+
+    const fs = x.em!.FS;
+    const persist = () => {
+        if (!engineAlive) return;
+        queueCommands(x, ['host_writeconfig']);
+        saveUserConfig(fs);
+    };
+    setInterval(persist, 30000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') persist();
+    });
+    window.addEventListener('pagehide', persist);
+}
+
+export function queueCommands(x: Xash3D, cmds: string[]) {
+    if (!engineAlive || !x.em) return;
+    x.em.FS.writeFile('/rodir/cstrike/_web_cmd.cfg', `${cmds.join('\n')}\n`);
+    x.Cmd_ExecuteString('exec _web_cmd.cfg');
+}
+
+export function quoteCvar(s: string) {
+    return `"${String(s).replace(/["\r\n;]/g, '')}"`;
+}
+
+export function bagCommand(bag: { main?: string; minor?: string; near?: string; throw?: string }) {
+    return `ck_bag ${quoteCvar(bag.main || '')} ${quoteCvar(bag.minor || '')} ${quoteCvar(bag.near || '')} ${quoteCvar(bag.throw || '')}`;
+}
+
+export function roleCommand(charId: string) {
+    return `ck_role ${quoteCvar(charId || 'SWAT')}`;
+}
+
+export function playerCommands({
+    name,
+    webid,
+    team = 2,
+    bag = { main: 'M4A1', minor: 'DEAGLE', near: 'KNIFE', throw: 'HEGRENADE' },
+    touch,
+    password = '',
+}: {
+    name: string;
+    webid: string;
+    team?: number;
+    bag?: { main?: string; minor?: string; near?: string; throw?: string };
+    touch: boolean;
+    password?: string;
+}) {
+    return [
+        `alias quit "echo ${QUIT_MARKER}"`,
+        `alias exit "echo ${QUIT_MARKER}"`,
+        'alias num ""',
+        'bind "`" ""',
+        'bind "~" ""',
+        'bind "b" ""',
+        'unbind "TAB"',
+        'bind "TAB" ""',
+        '-showscores',
+        'bind "e" "+use"',
+        'cl_lw "0"',
+        'bind "1" "cf_slot 1"',
+        'bind "2" "cf_slot 2"',
+        'bind "3" "cf_slot 3"',
+        'bind "4" "cf_slot 4"',
+        'bind "5" "cf_slot 5"',
+        'bind "6" "slot6"',
+        'bind "7" "slot7"',
+        'bind "8" "slot8"',
+        'bind "9" "slot9"',
+        'bind "0" "slot10"',
+        '_vgui_menus 0',
+        'setinfo _vgui_menus 0',
+        'touch_enable 0',
+        `name ${quoteCvar(name)}`,
+        `setinfo _webid ${quoteCvar(webid)}`,
+        `setinfo _team ${quoteCvar(String(team))}`,
+        // NOTE: bag weapons are NOT stored in userinfo (256-byte limit overflowed
+        // and broke the connection). They are sent with `ck_bag` after connect.
+        `password ${quoteCvar(password)}`,
+        'hud_fastswitch 1',
+        'hud_deathnotice_time "0"',
+        'cl_weapon_wallpuff "0"',
+        'cl_gunsmoke "0"',
+        'developer "0"',
+        'con_notifytime "0"',
+        'cl_hide_motd "1"',
+        'spec_autodirector "0"',
+        'spec_drawstatus "0"',
+        'spec_drawnames "0"',
+        'spec_drawcone "0"',
+        'crosshair "0"',
+        'default_fov "76"',
+        'gl_widescreen_yfov "0"',
+        'cl_bob "0"',
+        'cl_bobup "0"',
+        'unbind ESCAPE',
+        'unbind ~',
+        'unbind `',
+        'hideconsole',
+        'gamma "3.2"',
+        'brightness "3.5"',
+        'texgamma "1.7"',
+        'lightgamma "1.6"',
+        'r_lighting_ambient "0.28"',
+        'gl_overbright "1"',
+        'r_dynamic "1"',
+        'hideradar',
+        'in_mouse "1"',
+        'hud_capturemouse "1"',
+        '+mlook',
+        'rate 100000',
+        'cl_cmdrate 100',
+        'cl_updaterate 100',
+    ];
+}

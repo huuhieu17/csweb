@@ -1,0 +1,78 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Crash dumps, logs, and temp files
+*.mdmp
+*.pdb
+*.log
+*.tmp
+*.bak
+*.lnk
+
+# Legacy Windows desktop client files & unused folders (not used by Web/Docker)
+/*.exe
+/*.dll
+/*.asi
+/*.manifest
+/*.blob
+/*.reg
+/*.bat
+/*.kp
+/Config.ini
+/language.inf
+/hlds_steamgames.vdf
+/hltv.cfg
+/1-CDKEY.reg
+/3.Nick VIP.txt
+/cstrike_en/
+/cstrike_tp/
+/cstrike_vietnamese/
+/gldrv/
+/platform/
+/web-port/
+/webxash-source/
+/x64/
+/x86/
+
+# Redundant/generated game files (already converted or excluded from web pack)
+/cstrike/SUIC_UI/
+/cstrike/cl_dlls/
+/cstrike/dlls/
+/cstrike/dlls_net/
+/cstrike/metahook/
+/cstrike/overviews/
+/cstrike/SAVE/
+/cstrike/sound/suic_sounds/
+/cstrike/*.dem
+/cstrike/*.hpk
+/valve/cl_dlls/
+/valve/dlls/
+/valve/save/
+/valve/logs/
+/valve/downloads/
+
+# Web dependencies, build output, and caches
+/web/node_modules/
+/web/dist/
+/web/vendor/downloads/
+/web/tools/ngrok/
+
+# Web runtime data (exceeds GitHub 100MB limit or contains live DB/certs/rooms)
+/web/runtime/web/
+/web/runtime/db/
+/web/runtime/https/
+/web/runtime/certs/
+/web/runtime/rooms/
+/web/runtime/server/.setup.json
+/web/runtime/server/engine.log
+/web/runtime/server/NAI_Weapon_Sprites.log
+/web/runtime/server/cstrike/addons/amxmodx/logs/
+/web/runtime/server/cstrike/logs/
+
+# Env secrets
+.env

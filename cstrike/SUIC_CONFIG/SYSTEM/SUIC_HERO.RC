@@ -1,0 +1,30 @@
+﻿
+[HERO]
+name= 幽灵猎手
+weapon= DualKukri
+chart= HERO
+sex= man
+team= BL
+arm= FVIEW_ARM_BL
+hand= FVIEW_HAND_BL
+health= 7000
+
+[HERO_W]
+name= sb
+weapon= HERO
+chart= HERO_
+sex= man
+team= BL
+arm= FVIEW_ARM_WHUMANBOSS
+hand= FVIEW_HAND_WHUMANBOSS
+health= 7000
+
+[GHOSTBLADE]
+name= 恶魔剑客
+weapon= GHOSTBLADE
+chart= GOSTBLADE
+sex= man
+team= BL
+arm= GHOSTBLADE_ARM
+hand= GHOSTBLADE_HAND
+health= 2800

@@ -1,0 +1,38 @@
+// load the base configuration
+//exec default.cfg
+
+s_refgain 0.4
+s_refdelay 4
+s_occfactor 0.25
+s_verbwet 0.25
+s_distance 60
+
+
+// load the language configuration
+exec language.cfg
+
+// Setup custom controller
+exec joystick.cfg
+
+// run a user script file if present
+exec autoexec.cfg
+
+//
+// stuff command line statements
+//
+stuffcmds
+
+
+//≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡
+//【联系方式】
+//    
+//本版制作：Xiaoreal[肖鹏]
+//电子信箱：xiaoreal@126.com 
+//技术支持：中国反恐大联盟  http://www.okgogogo.com
+//          E-Sports Ages   http://xiaoreal.bokee.com
+//            
+
+//
+//  『 2005年10月1日 [中国·洛阳] 』
+//      做人惟厚，诚走天下！
+//≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡≡

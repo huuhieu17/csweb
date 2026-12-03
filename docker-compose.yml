@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: cf-steve-mongo
+    restart: unless-stopped
+    volumes:
+      - cf_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cf-web:
+    image: ${DOCKER_IMAGE:-huuhieu17/cf-steve:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cf-steve-web
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      HTTP_PORT: "27016"
+      WEBRTC_PORT: "27018"
+      MONGODB_URI: "mongodb://mongo:27017"
+      MONGODB_DB: "cf_steve"
+      GAME_PATH: "/app"
+    ports:
+      - "27016:27016/tcp"
+      - "27018:27018/udp"
+    volumes:
+      # Named volumes preserve MongoDB, JSON fallback DB, and TLS certs across docker pull / recreate
+      - cf_db_data:/app/web/runtime/db
+      - cf_https_data:/app/web/runtime/https
+
+volumes:
+  cf_mongo_data:
+    name: cf_steve_mongo_data
+  cf_db_data:
+    name: cf_steve_db_data
+  cf_https_data:
+    name: cf_steve_https_data

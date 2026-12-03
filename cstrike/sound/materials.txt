@@ -1,0 +1,69 @@
+//-----------------------------------------------------------
+//            Counter-Strike
+//-----------------------------------------------------------
+// In this file you can modify the sound the textures give
+// when the player walks on them
+//
+// Location: X:\halflife\valve\sound\materials.txt
+//
+// NOTE: only the first 12 characters of the texture name are used
+// NOTE: a maximum of 512 textures may be tagged in this file
+//
+//  'M' metal
+//  'V' ventillation
+//  'D' dirt
+//  'S' slosh liquid 
+//  'T' tile
+//  'G' grate (Concrete is the default)
+//  'W' wood
+//  'P' computer
+//  'Y' glass
+//  'N' snow
+//  'X' grass
+
+M suicgg0
+M suicgg1
+M suicgg2
+M suicgg3
+M suicgg4
+M suicgg5
+M suicgg6
+M suicgg7
+M suicgg8
+M suicgg9
+M suicgg10
+M suicgg11
+M suicgg12
+M suicgg13
+M suicgg14
+
+N alaska_snow
+N alaska_snowgnd
+N alaska_snowgnd1
+N alaska_snowgnd12
+N alaska_ground
+N alaska_end
+
+W alaska_wood
+
+W blade_wood02
+W blade_wood03
+W blade_wood04
+
+Y aquaria_glass01
+Y aquaria_glass02
+Y aquaria_floor01
+Y aquaria_floor02
+Y aquaria_floor03
+Y aquaria_floor04
+Y aquaria_floor05
+//--------------------------------新运输船脚步声-----
+
+M TDTPS0257
+M TDTPS0247
+M TDTPS0248
+M TDTPS0242
+M TDTPS0244
+M TDTPS0246_a
+M TDTPS0209
+

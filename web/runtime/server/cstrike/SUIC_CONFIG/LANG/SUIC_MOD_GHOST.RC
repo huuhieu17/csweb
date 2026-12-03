@@ -1,0 +1,16 @@
+[en]
+MOD_TIPS= [Ghost]，[Tat ca]^nDau don - Ban co the su dung tat ca vu khi.
+MOD_CAMP_START_TIPS= 请选择你要加入的队伍！
+
+MOD_BL_START_TIPS_1= Chi khi dung im moi co the tang hinh.^nDat bom de pha huy muc tieu!
+MOD_BL_START_TIPS_2= Ghost se bi phat hien khi di chuyen^nHay lang nghe tieng dong xung quanh.
+MOD_BL_C4_DROP_TIPS=Bom da bi roi.^nHay toi cho bom roi va nhat lai bom.
+MOD_BL_C4_PICKUP_TIPS_1= %s da nhat duoc bom.
+MOD_BL_C4_PICKUP_TIPS_2= %s da nhat duoc bom.
+MOD_BL_C4_PLACE_TIPS= Dang dat C4 >>
+MOD_BL_C4_ZONE_TIPS= Giu nguyen chuot trai de dat bom.
+MOD_BL_C4_PLACED_TIPS= Hay phong thu dia diem dat bom.
+
+MOD_GR_START_TIPS= Tieu diet doi phuong hoac go bom.
+MOD_GR_C4_DEFUSE_TIPS= Dang go bom >>
+MOD_GR_C4_PLACED_TIPS= Nghe tieng bom de xac dinh vi tri.

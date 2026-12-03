@@ -1,0 +1,153 @@
+﻿[#JJC]
+SkyMap= night
+Brightness= f
+
+[#alaska]
+name= 阿拉斯加
+tips= 介绍内容
+sky= snow
+
+[#sh_yfjd]
+name= 研发基地
+tips= 介绍内容
+sky= cloudy
+
+[#LeiTingShanZhuan]
+name= 雷霆山庄
+tips= 介绍内容
+sky= dust
+
+[#BP_gongdiansuo]
+name= 供电所
+tips= 介绍内容
+sky= mount
+
+[#cf_victory]
+name= 胜利广场
+tips= 介绍内容
+sky= pm
+
+[ThuyCung]
+name= 水猪馆
+tips= 介绍内容
+sky= dust
+
+[#ship2015]
+name= 新运输船
+tips= 介绍内容
+sky= dust
+
+[#ShengHuaGangKou]
+name= 生化港口
+tips= 介绍内容
+sky= cloudy
+
+[#LEIN-JINZITA]
+name= 生化金字塔
+tips= 介绍内容
+sky= night
+
+[#NanoResort]
+name= 生化酒店
+tips= 介绍内容
+sky= mount
+
+[#ShengHuaJiaoDouChang]
+name= 生化角斗场
+tips= 介绍内容
+sky= night
+
+[#NANODUST]
+name= 生化沙漠
+tips= 介绍内容
+sky= night
+
+[#cf_blacktown]
+name= 黑色城镇
+tips= 介绍内容
+sky= pm
+
+[#CF_eagleye]
+name= 鹰眼
+tips= 介绍内容
+sky= mount
+
+[#hz_Floodedarea]
+name= 侵水废墟
+tips= 介绍内容
+sky= mount
+
+[#cf_satellite]
+name= 卫星基地
+tips= 介绍内容
+sky= dust
+
+[#cf_toycastle]
+name= 玩具城堡
+tips= 介绍内容
+sky= dust
+
+[#awp_lego_bricks]
+name= 
+tips= 
+sky= cloudy
+
+[#zm_italy]
+name= 
+tips= 
+sky= night
+
+[ThuyCung]
+name= 
+tips= 
+sky= snow
+
+[#bottle_dust2]
+name= 
+tips= 
+sky= dust
+
+[#bottle_dust2_ren]
+name= 
+tips= 
+sky= cloudy
+
+[#bottle_nanocement]
+name= 
+tips= 
+sky= mount
+
+[#cf_Ankara_X]
+name= 
+tips= 
+sky= cloudy
+
+[#cf_darkvillag]
+name= 
+tips= 
+sky= night
+
+[#hz_floodedarea]
+name= 
+tips= 
+sky= pm
+
+[#NanoResort]
+name= 
+tips= 
+sky= dust
+
+[#LEIN-JINZITA]
+name= 
+tips= 
+sky= night
+
+[#LeiTingShanZhuan]
+name= 
+tips= 
+sky= mount
+
+[#TD_yunshuchuan-b]
+name= 
+tips= 
+sky= snow

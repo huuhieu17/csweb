@@ -1,0 +1,49 @@
+{
+    "name"      : "FireBullets3",
+    "class"     : "CBaseEntity",
+    "library"   : "mod",
+    "arguments" : 
+    [
+        {
+            "type" : "Vector" 
+        },
+        {
+            "type" : "Vector" 
+        },
+        {
+            "type" : "float" 
+        },
+        {
+            "type" : "float" 
+        },
+        {
+            "type" : "int" 
+        },
+        {
+            "type" : "int" 
+        },
+        {
+            "type" : "int" 
+        },
+        {
+            "type" : "float" 
+        },
+        {
+            "type" : "int" 
+        },
+        {
+            "type" : "bool" 
+        },
+        {
+            "type" : "int" 
+        } 
+    ],
+    "identifiers" : 
+    [
+        {
+            "os"    : "windows",
+            "mod"   : "cstrike",
+            "value" : [0x81,0xEC,0xD0,0x00,0x00,0x00,0x8B,0x84,0x24,0x00,0x01,0x00,0x00,0x53,0x55,0x89,0x44,0x24,0x0C]
+        }
+    ]
+}

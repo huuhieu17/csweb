@@ -1,0 +1,82 @@
+2026-12-03 01:10:47 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 01:11:29 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 01:14:31 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 01:15:20 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 01:15:21 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#nanoresort.prc').
+2026-12-03 01:24:41 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 01:25:27 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 01:30:54 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#nanoresort.prc').
+2026-12-03 01:39:14 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 01:39:59 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 15:29:02 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 15:29:05 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#zm_italy.graph').
+2026-12-03 15:29:19 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#zm_italy.vis').
+2026-12-03 15:29:19 (ERROR): Unable to open Pathmatrix file for reading (filename: 'addons\yapb\data\train\#zm_italy.pmx').
+2026-12-03 15:29:21 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#zm_italy.prc').
+2026-12-03 15:30:31 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#nanoresort.prc').
+2026-12-03 15:44:24 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 15:45:16 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 15:45:47 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#nanoresort.prc').
+2026-12-03 15:57:15 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 15:57:57 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 16:06:04 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 16:06:51 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 16:31:37 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 16:33:58 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#td_yunshuchuan-b.graph').
+2026-12-03 16:34:06 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#td_yunshuchuan-b.vis').
+2026-12-03 16:34:06 (ERROR): Unable to open Pathmatrix file for reading (filename: 'addons\yapb\data\train\#td_yunshuchuan-b.pmx').
+2026-12-03 16:34:06 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#td_yunshuchuan-b.prc').
+2026-12-03 16:49:48 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 16:50:47 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#td_yunshuchuan-b.prc').
+2026-12-03 16:59:51 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 17:04:27 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 17:20:51 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 17:32:53 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 17:37:51 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 17:50:29 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 19:27:17 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 19:33:52 (ERROR): A* Search for bot "red devil" failed with internal pathfinder error. Seems to be graph is broken. Bot removed (re-added).
+2026-12-03 19:49:51 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 19:57:37 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 20:05:42 (ERROR): A* Search for bot "Farid.Dodoboev" failed with internal pathfinder error. Seems to be graph is broken. Bot removed (re-added).
+2026-12-03 20:16:57 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#tdkhuchohiemnguy.prc').
+2026-12-03 20:23:46 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 20:26:43 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 20:27:11 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 20:28:32 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 20:32:54 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_toycastle.graph').
+2026-12-03 20:33:01 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_toycastle.vis').
+2026-12-03 20:33:01 (ERROR): Unable to open Pathmatrix file for reading (filename: 'addons\yapb\data\train\#cf_toycastle.pmx').
+2026-12-03 20:33:01 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#cf_toycastle.prc').
+2026-12-03 20:35:43 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#bottle_dust2_ren.graph').
+2026-12-03 20:36:00 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#bottle_dust2_ren.vis').
+2026-12-03 20:36:00 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#bottle_dust2_ren.prc').
+2026-12-03 20:39:49 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#aquaria.graph').
+2026-12-03 20:40:26 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 20:50:15 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 20:55:33 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 21:03:22 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 21:38:34 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 21:51:10 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:01:02 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:14:08 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:14:10 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:15:26 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:15:28 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:16:27 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:16:29 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:18:04 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 22:28:59 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:10:24 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:17:51 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:17:53 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#bottle_nanocement.graph').
+2026-12-03 23:18:17 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#bottle_nanocement.vis').
+2026-12-03 23:18:17 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#bottle_nanocement.prc').
+2026-12-03 23:20:23 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:21:57 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:26:13 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:28:49 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:31:55 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:36:58 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:40:01 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-03 23:47:43 (ERROR): https ca bundle is missing, tls connections will be unverified

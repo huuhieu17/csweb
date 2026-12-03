@@ -1,0 +1,23 @@
+﻿//注意：配置项名和等于号中间不能留空格，配置内容和等号之间至少要留一个空格，配置项内容之间不能带空格，多个内容用“|”号连接
+[MYBAG]
+myBag1= AK47|||
+myBag2= |||
+myBag3= |||
+myBag4= |||
+myBag5= |||
+myBag6= |||
+myBag7= |||
+[MYROLE]
+joinTeam= GR
+roleBl= NGOCTRINH_BL
+roleGR= NGOCTRINH_GR
+nanoClothe= 1
+CanSelectNano= 1
+NanoHook= 1
+[CROSSHAIR]
+crossType= 2
+crossColor= 0|255|0|255
+[MYNANO]
+nano= NANOCHOICE1|NANOCHOICE2|NANOCHOICE3|NANOCHOICE4|NANOCHOICE5
+[FONT]
+name= .vnarial

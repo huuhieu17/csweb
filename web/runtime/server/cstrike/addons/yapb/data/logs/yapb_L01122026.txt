@@ -1,0 +1,64 @@
+2026-12-01 22:27:21 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:27:21 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 22:27:21 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:29:30 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:29:30 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 22:29:32 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:29:47 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:29:47 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 22:29:49 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:30:14 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:30:14 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 22:30:16 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:33:20 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:33:20 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 22:33:22 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:34:01 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:34:01 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 22:34:03 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#ship2015.graph').
+2026-12-01 22:48:47 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:48:47 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 22:48:49 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:49:22 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:49:22 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 22:49:24 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:50:11 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:50:13 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:51:58 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:52:00 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#cf_blacktown.graph').
+2026-12-01 22:52:14 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.vis').
+2026-12-01 22:52:14 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.prc').
+2026-12-01 22:57:35 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 22:57:36 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.vis').
+2026-12-01 22:57:36 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.prc').
+2026-12-01 22:58:55 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#alaska.graph').
+2026-12-01 22:59:02 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#alaska.vis').
+2026-12-01 22:59:02 (ERROR): Unable to open Pathmatrix file for reading (filename: 'addons\yapb\data\train\#alaska.pmx').
+2026-12-01 22:59:02 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#alaska.prc').
+2026-12-01 23:00:20 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:00:20 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 23:00:38 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:00:38 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 23:01:02 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:01:03 (INFO): Bot is unable to check network availability. Networking features are disabled.
+2026-12-01 23:02:21 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:02:23 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.vis').
+2026-12-01 23:05:22 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:05:23 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.vis').
+2026-12-01 23:08:48 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:08:50 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.vis').
+2026-12-01 23:12:05 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:12:07 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.vis').
+2026-12-01 23:14:24 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:14:26 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.vis').
+2026-12-01 23:16:50 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:16:50 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#cf_blacktown.vis').
+2026-12-01 23:19:20 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:28:35 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:31:57 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:45:10 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:46:59 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:50:29 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#alaska.prc').
+2026-12-01 23:56:19 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:57:05 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-01 23:59:17 (ERROR): https ca bundle is missing, tls connections will be unverified

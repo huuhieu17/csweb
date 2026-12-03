@@ -1,0 +1,26 @@
+{
+  "name": "cf-steve-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CF Steve Web Edition (Xash3D-FWGS WebAssembly + CrossFire Web HUD + Dedicated Server)",
+  "type": "module",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "build": "vite build",
+    "start": "node server/index.mjs",
+    "dev:client": "vite",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "mongodb": "^6.22.0",
+    "node-datachannel": "0.33.4",
+    "selfsigned": "^5.5.0",
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "fflate": "0.8.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.6",
+    "xash3d-fwgs": "file:vendor/xash3d-fwgs"
+  }
+}

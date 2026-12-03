@@ -1,0 +1,121 @@
+#color 255,255,255,130;
+#wait 3
+#size 20,20
+#point 75,75
+#show 1.tif;#size 20,20;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 40,40
+#point -10,-10
+#show 1.tif;#size 40,40;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 60,60
+#point -10,-10
+#show 1.tif;#size 60,60;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 80,80
+#point -10,-10
+#show 1.tif;#size 80,80;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 100,100
+#point -10,-10
+#show 1.tif;#size 100,100;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 120,120
+#point -10,-10
+#show 1.tif;#size 120,120;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 140,140
+#point -10,-10
+#show 1.tif;#size 140,140;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 160,160
+#point -10,-10
+#show 1.tif;#size 160,160;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 180,180
+#point -10,-10
+#show 1.tif;#size 180,180;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 200,200
+#point -10,-10
+#show 1.tif;#size 200,200;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 3
+#size 220,220
+#point -10,-10
+#show 1.tif;#size 220,220;#color 255,255,255,130;
+#color 255,255,255,130;
+#wait 15
+#size 190,190
+#point 19,19
+#show 1.tif;#size 190,190;#color 255,255,255,130;
+#wait 15
+#size 160,160
+#point 7,7
+#show 1.tif;#size 160,160;#color 255,255,255,130;
+#wait 15
+#size 160,160
+#point 0,8
+#show 1.tif;#size 160,160;#color 255,255,255,130;
+#wait 15
+#size 160,160
+#point 8,-8
+#show 1.tif;#size 160,160;#color 255,255,255,130;
+#wait 15
+#size 160,160
+#point -4,4
+#show 1.tif;#size 160,160;#color 255,255,255,130;
+#wait 400
+#size 160,160
+#point 0,0
+#show 1.tif;#size 160,160;#color 255,255,255,130;
+#wait 70
+#point 0,0
+#color 255,255,255,130
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,130;
+#color 255,255,255,120
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,120;
+#color 255,255,255,110
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,110;
+#color 255,255,255,100
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,100;
+#color 255,255,255,90
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,90;
+#color 255,255,255,80
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,80;
+#color 255,255,255,70
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,70;
+#color 255,255,255,60
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,60;
+#color 255,255,255,50
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,50;
+#color 255,255,255,40
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,40;
+#color 255,255,255,30
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,30;
+#color 255,255,255,20
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,20;
+#color 255,255,255,10
+#size 160,160
+#show 1.tif;#size 160,160;#color 255,255,255,10;

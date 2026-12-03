@@ -1,0 +1,173 @@
+﻿
+
+[DE_BORN]
+name= D.E-K.BornBeast
+soundDir= XL
+copyWpn= p228
+moveSpeed= 235.0
+crossSize= 7|5|3|9
+deployTime= 0.82
+copyDamage= 3
+intervalTime= 0.1|0.5
+knockback= 0.5
+reloadTime= 1.64
+resetTime= 0.3 
+moderator= 0.5
+timeShoot= 0.3
+ammo= 13
+clip= 30
+isHero= 1
+isRun= 1
+isBag= 1
+isBot= 1
+copyAnim=                                      
+specialType= 1
+zoom= 1
+fov= 90    
+scope=                                      
+range= 35.0                        
+waitTime= 0.1                        
+length= 60.0                        
+damage= 1000  
+
+
+
+[DEAGLE_EL_DORADO]
+name= Dual Desert Eagle-El Dorado
+soundDir= DORADO
+copyWpn= DEAGLE
+moveSpeed= 235.0
+crossSize= 7|5|3|9
+deployTime= 0.82
+copyDamage= 1.9
+intervalTime= 0.15|0.4
+knockback= 0.5
+reloadTime= 1.64
+resetTime= 0.3 
+moderator= 0.5
+timeShoot= 0.3
+ammo= 20
+clip= 9
+isHero= 1
+isRun= 1
+isBag= 1
+isBot= 1
+copyAnim=                                      
+specialType= 1
+zoom= 1
+fov= 90    
+scope=                                      
+range= 35.0                        
+waitTime= 0.3                        
+length= 60.0                        
+damage= 350    
+
+[Glock18C_GSpirit]
+name= Glock18C GSpirit
+soundDir= Glock18C-GS
+copyWpn= DEAGLE
+moveSpeed= 235.0
+crossSize= 4|4|4|4
+deployTime= 1.0
+copyDamage= 1.8
+intervalTime= 0.085
+knockback= 5.0
+reloadTime= 2.1
+moderator= 0.8
+timeShoot= 0.3
+ammo= 20
+clip= 16
+isHero= 0
+isRun= 1
+isBag= 1 
+
+[Cop357-CL]
+name= COP-Royal6
+soundDir= Cop357D
+copyWpn= DEAGLE
+moveSpeed= 207
+crossSize= 7|5|3|9
+deployTime= 1.0
+copyDamage= 1.25
+intervalTime= 0.15
+reloadTime= 1.95
+moderator= 0.4
+timeShoot= 0.3
+ammo= 6
+clip= 6
+isHero= 0
+isRun= 1
+isBag= 1
+isBot= 0
+specialType= 0
+zoom= 1
+fov= 90
+ 
+[DEAGLE]
+name= DEAGLE
+soundDir= DEAGLE
+copyWpn= DEAGLE
+moveSpeed= 235.0
+crossSize= 3|4|5|6
+deployTime= 1.0
+copyDamage= 1.5
+intervalTime= 0.25
+knockback=
+reloadTime= 2.8
+moderator= 0.19
+timeShoot= 0.3
+ammo= 7
+clip= 40
+isHero= 0
+isRun= 1
+isBag= 1
+
+[PMR30-Camo]
+name= PMR30-CAMO
+soundDir= PMR30
+copyWpn= DEAGLE
+moveSpeed= 220
+crossSize= 3|2|5|7
+deployTime= 0.866
+copyDamage= 0.95
+intervalTime= 0.12
+reloadTime= 2
+moderator= 0
+timeShoot= 0.3
+ammo= 35
+clip= 9
+isHero= 1
+isRun= 1
+isBag= 1
+isBot= 1
+specialType= 0
+zoom= 1
+fov= 90
+range= 35.0
+waitTime= 0.2
+length= 50.0
+damage= 250
+knockback= 0
+copyAnim=  
+resetTime=  
+scope=  
+
+
+[USP-THOR]
+name= D.E-Transformer
+soundDir= DE-Silence
+copyWpn= DEAGLE
+moveSpeed= 235.0
+crossSize= 4|4|4|4
+deployTime= 1.0
+copyDamage= 1.8
+intervalTime= 0.085
+knockback= 0.5
+reloadTime= 2.1
+moderator= 0.8
+timeShoot= 0.3
+ammo= 20
+clip= 16
+isHero= 0
+isRun= 1
+isBag= 1 

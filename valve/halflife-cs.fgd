@@ -1,0 +1,2475 @@
+// ------------------------------------------------------------------------------
+// Counter-Strike 1.6 (.fgd) 
+// 版本：1.000正式版
+// ---------------------------------------------------------------------------------
+//说明：这个fgd是根据目前国外最新的fgd汉化和修正的。对cs1.6提供了相对完整的支持。
+// ---------------------------------------------------------------------------------
+//
+// Worldspawn
+//
+
+@SolidClass = worldspawn : "World entity"
+[
+	message(string) : "地图标题"
+	skyname(string) : "天空背景图" 
+	sounds(integer) : "播放的CD音轨" : 0
+	light(integer) : "默认光线等级" : 0
+	WaveHeight(string) : "默认波浪高度" : "0"
+	MaxRange(string) : "最大可视距离" : "4096"
+	startdark(choices) : "开局光线淡入" : 0 =
+	[	
+		0 : "否"
+		1 : "是"
+	]
+	newunit(choices) : "新回合状态设置" : 0 = 
+	[
+		0 : "保持上回合状态"
+		1 : "恢复初始状"
+	]
+]
+
+//
+// BaseClasses
+//
+
+@BaseClass = Angles
+[
+	angles(string) : "Pitch Yaw Roll (Y Z X)" : "0 0 0"
+]
+
+@BaseClass = Appearflags
+[
+	spawnflags(Flags) =
+	[
+		2048 : "死亡模式禁用" : 0
+	]
+]
+
+@BaseClass = Master
+[ 
+	master(string) : "属主" 
+]
+
+@BaseClass = Target 
+[ 
+	target(target_destination) : "目标" 
+]
+
+@BaseClass = Targetname 
+[ 
+	targetname(target_source) : "名称"
+]
+
+@BaseClass base(Target) = Targetx 
+[
+	delay(string) : "引发前延时" : "0"
+	killtarget(target_destination) : "清除的实体"
+]
+
+@BaseClass = RenderFxChoices
+[
+	renderfx(choices) :"渲染效果" : 0 =
+	[
+		0: "普通"
+		1: "缓慢脉冲"
+		2: "快速脉冲"
+		3: "缓慢大脉冲"
+		4: "快速大脉冲"
+		9: "缓慢滤波"
+		10: "快速滤波"
+		11: "极快滤波"
+		12: "缓慢闪烁"
+		13: "快速闪烁"
+		5: "缓慢渐隐"
+		6: "快速渐隐"
+		7: "缓慢渐显"
+		8: "快速渐显"
+		14: "连续发光"
+		15: "扭曲"
+		16: "扭曲+渐隐"
+	]
+]
+
+@BaseClass base(RenderFxChoices) = RenderFields 
+[
+	rendermode(choices) : "渲染模式" : 0 =
+	[
+		0: "普通"
+		1: "色彩"
+		2: "纹理"
+		3: "发光"
+		4: "固体"
+		5: "附加"
+	]
+	renderamt(integer) : "透明度(1 - 255)" : 255
+	rendercolor(color255) : "渲染色(R G B)" : "0 0 0"
+]
+
+@BaseClass = TexLightType
+[
+	style(choices) : "灯光样式" : 0 =
+	[
+		0 : "普通"
+		-3: "根据TL@name切换"
+		1 : "闪烁A"
+		2 : "缓慢脉冲"
+		3 : "烛光A"	
+		5 : "柔光"	
+		6 : "闪烁B"
+		7 : "烛光B"
+		8 : "烛光C"
+		4 : "快速滤波"
+		9 : "缓慢滤波"
+		10: "闪烁的荧光"
+		11: "不变黑的脉冲"
+		12: "水底光线"
+	]
+]
+
+@BaseClass = Global 
+[ 
+	globalname(string) : "全局实体名称" 
+]
+
+@BaseClass base(Targetname, Global, Target, RenderFields, Angles) = BaseTank
+[
+	// Mainly for use with 1009 team settings (game_team_master)
+	master(string) : "(Team) Master"
+	spawnflags(flags) =
+	[
+		1 : "电脑控制" : 0
+		16: "Only Direct" : 0
+		32: "玩者控制" : 0
+	]
+	yawrate(string) : "左右转动速度" : "30"
+	yawrange(string) : "左右转动范围" : "180"
+	yawtolerance(string) : "左右转动偏差" : "15"
+	pitchrate(string) : "上下转动速度" : "0"
+	pitchrange(string) : "上下转动范围" : "0"
+	pitchtolerance(string) : "上下转动偏差" : "5"
+	barrel(string) : "枪管长度" : "0"
+	barrely(string) : "枪管宽度" : "0"
+	barrelz(string) : "枪管高度" : "0"
+	spritesmoke(sprite) : "烟雾图标" : ""
+	spriteflash(sprite) : "火化图标" : ""
+	spritescale(string) : "图标比例" : "1"
+	rotatesound(sound) : "转动声音" : ""
+	firerate(string) : "射速" : "1"
+	bullet_damage(string) : "伤害力" : "0"
+	persistence(string) : "持续开火时间" : "1"
+	firespread(choices) : "准确度" : 0 =
+	[
+		0: "极准"
+		1: "较好"
+		2: "一般"
+		3: "差"
+		4: "极差"
+	]
+	minRange(string) : "最小搜寻范围" : "0"
+	maxRange(string) : "最大搜寻范围" : "0"
+	_minlight(string) : "最小灯光等级"
+]
+
+@BaseClass base(Targetname, Global) = Breakable
+[
+	target(target_destination) : "破碎时引发的实体"
+	delay(string) : "引发前延时" : "0"
+	health(integer) : "耐久度" : 1
+	material(choices) :"材料" : 0 =
+	[
+		0: "玻璃"
+		1: "木头"
+		2: "金属"
+		3: "肉"
+		4: "空心砖"  
+		5: "瓷砖"
+		6: "电脑"
+		7: "防弹玻璃"
+		8: "岩石"
+	]
+	explosion(choices) : "碎片散发方向" : 0 =
+	[
+		0: "随机"
+		1: "攻击者的位置"
+	]
+	gibmodel(studio) : "碎片模型" : ""
+	spawnobject(choices) : "破碎产生的实体" : 0 =
+	[
+		0: "无"
+		1: "盔甲"
+		2: "血瓶"
+		9: "霰弹枪弹药"
+	]
+	explodemagnitude(integer) : "爆炸范围(0为不爆)" : 0
+]
+
+@BaseClass = BeamStartEnd 
+[
+	LightningStart(target_destination) : "起点实体" 
+	LightningEnd(target_destination) : "终点实体" 
+]
+
+@BaseClass base(Targetname, Global, Master, RenderFields, Angles, Appearflags) = Door
+[
+	target(target_destination) : "目标"
+	//*-----------------------------------------------------------------
+	//*This delay only applies to the Target, not the Fire on Open/Close
+	//*fields.
+	//*-----------------------------------------------------------------
+	delay(integer) : "引发前延时" : 0
+	killtarget(target_destination) : "清除的实体"
+	speed(integer) : "速度" : 100
+	//* -----------------------------------------------------------------
+	//* The number against each sound corresponds to the wav file played.
+	//* e.g. Vacuum (4) plays "doors/doormove4.wav".
+	//* -----------------------------------------------------------------
+	movesnd(choices) : "移动声音" : 0 = 
+	[
+		0: "无声"
+		1: "伺服器(滑动)"
+		2: "气胎(滑动)"
+		3: "气胎(旋转)"
+		4: "空间"
+		5: "电力水压"
+		6: "大滚轴"
+		7: "轨道门"
+		8: "金属"
+		9: "吱呀声1"
+		10: "吱呀声2"
+	]
+	//* -----------------------------------------------------------------
+	//* The number against each sound corresponds to the wav file played.
+	//* e.g. Chunk (4) plays "doors/doorstop4.wav".
+	//* -----------------------------------------------------------------
+	stopsnd(choices) : "停止声音" : 0 = 
+	[
+		0: "无声"
+		1: "刹车声"
+		2: "叮当声"
+		3: "齿轮停止"
+		4: "大东西"
+		5: "刹车(轻声)"
+		6: "金属滑动"
+		7: "金属锁"
+		8: "金属滑动(快)"
+	]
+//* Setting wait to -1 also prevents the door from reversing when it comes into
+//* contact with the player, as seen on the bunker door in Crossfire.
+	wait(integer) : "关闭前延时,-1为永不关闭" : 4
+	lip(integer) : "露出的尺寸" : 0
+	dmg(integer) : "夹住人时的伤害" : 0
+	message(string) : "引发时显示的信息"
+	netname(string) : "关闭时引发的实体"
+	health(integer) : "耐久度(shoot open)" : 0
+	spawnflags(flags) =
+	[
+		1 : "开始时打开" : 0
+		4 : "Don't link" : 0
+		8 : "可以穿过" : 0
+	    	32: "不自动关闭" : 0
+//* Normally a named door, or a door with "use only" selected, won't open when touched.
+		256: "只能引发" : 0
+	]
+	locked_sound(choices) : "锁住时的声音" : 0 = 
+	[
+	//*   The locked sound & sentence will be played if
+	//*   The player walks into a door which has a name. 
+	//*   The number against each sound corresponds to the wav file played.
+	//* e.g. Buzz (10) plays "buttons/button10.wav".
+
+		0: "无"
+		2: "拒绝访问"
+		8: "咝咝"
+		10: "嗡嗡"
+		11: "快速关闭"
+		12: "门闩"
+	]
+	unlocked_sound(choices) : "解锁的声音" : 0 = 
+	[
+	//*   The unlocked sound & sentence will be played whenever a door starts to open and whenever
+	//* a button starts to push in. (They will never be played when a door starts to close, even if
+	//* "不自动关闭" is selected.)
+	//*
+	//*   The number against each sound (except lightswitch) corresponds to the wav file played.
+	//* e.g. Buzz (10) plays "buttons/button10.wav".
+		0: "无"
+		1: "咝咝"
+		3: "访问通过"
+		4: "快速"
+		5: "断电1"
+		6: "断电2"
+		7: "活塞"
+		8: "咝咝(轻声)"
+		9: "电子卡"
+		10: "嗡嗡"
+		13: "拉开门闩"
+	]
+	locked_sentence(choices) : "锁的方式" : 0 = 
+	[
+	//* The letters correspond to the sentence group played (see sound/sentences.txt);
+	//* e.g. Blast Door (NF) will cycle through NF0, NF1 and NF3.
+		0: "无"
+		1: "访问"
+		2: "安全锁"
+		3: "爆炸"
+		4: "火"
+		5: "化学"
+		6: "辐射"
+		7: "堵住"
+		8: "维修"
+		9: "损坏"
+	]
+	unlocked_sentence(choices) : "解锁的方式" : 0 = 
+	[
+	//* The letters correspond to the sentence group played (see sound/sentences.txt);
+	//* e.g. Blast Door (EF) will cycle through EF0, EF1 and EF3.
+		0: "无"
+		1: "访问"
+		2: "安全锁"
+		3: "爆炸"
+		4: "火"
+		5: "化学"
+		6: "辐射"
+		7: "堵住"
+		8: "维修"
+	]	
+	_minlight(string) : "最小灯光等级"
+]
+
+@BaseClass size(-16 -16 -16, 16 16 16) base(Targetname, Angles) = gibshooterbase
+[
+	//* The number of pieces to create.
+	m_iGibs(integer) : "碎片数量" : 3
+	//* Delay (in seconds) between shots. If 0, all the gibs are fired at once.
+	delay(string) : "喷射间隔时间" : "0"
+	//* How fast the gibs are fired
+	m_flVelocity(integer) : "碎片喷射速度" : 200
+	//* Course variance
+	m_flVariance(string) : "方向变化程度" : "0.15"
+	//* Time in seconds for gibs to live, +/- 5%
+	m_flGibLife(string) : "碎片存在时间" : "4"
+	spawnflags(Flags) = 
+	[
+		1 : "可重复喷射" 	: 0
+	]
+]
+
+//* Don't create a light whose name begins with "light" - a bug/feature in RAD means
+//* that such a light won't be able to switch on and off.
+@BaseClass = Light 
+[
+	_light(color255) : "光线" : "255 255 255 200"
+      //* This field will have no effect on a dynamic (i.e. named) light.
+	style(Choices) : "灯光样式" : 0 =
+	[
+		0 : "普通"
+		1 : "闪烁A"
+		2 : "缓慢脉冲"
+		3 : "烛光A"	
+		5 : "柔光"	
+		6 : "闪烁B"
+		7 : "烛光B"
+		8 : "烛光C"
+		4 : "快速滤波"
+		9 : "缓慢滤波"
+		10: "闪烁的荧光"
+		11: "不变黑的脉冲"
+	]
+	//* This field will have no effect on a static (i.e. nameless) light.
+	//*   'a' is dark, 'm' is normal brightness, 'z' is full brightness.
+	//* There's no support for a light to have a custom appearances when it's in a
+	//* state other than 'on'. See trigger_lightstyle if you need this effect.
+	pattern(string) : "自定样式(a-z)"
+	_fade(string) : "淡入淡出(ZHLT Only)" : "1.0"
+	_falloff(Choices) : "光线衰减模式(ZHLT Only)" : 0 =
+	[
+		0 : "默认"
+		1 : "线性衰减"
+		2 : "几何衰减"
+	]
+	spawnflags(Flags) =
+      [ 
+           1 : "开始时关闭" : 0
+      ]
+]
+
+@BaseClass = PlatSounds 
+[
+	movesnd(choices) : "移动声音" : 0 = 
+	[
+		0: "无"
+		1: "大电梯1"
+		2: "大电梯2"
+		3: "小电梯1"
+		4: "小电梯2"
+		5: "小电梯3"
+		6: "货梯1"
+		7: "货梯2"
+		8: "重型电梯"
+		9: "行李电梯"
+		10: "简易电梯"
+		11: "吱呀"
+		12: "临时电梯1"
+		13: "临时电梯2"
+	]
+	stopsnd(choices) : "停止声音" : 0 = 
+	[
+		0: "无"
+		1: "大电梯1"
+		2: "大电梯2"
+		3: "货梯"
+		4: "重型电梯"
+		5: "行李电梯"
+		6: "简易电梯"
+		7: "吱呀"
+		8: "快速"
+	]
+	volume(string) : "音量 0.0 - 1.0" : "0.85"
+]
+
+@BaseClass size(-16 -16 -36, 16 16 36) color(0 255 0) base(Angles, Appearflags) = PlayerClass []
+
+@BaseClass base(Targetname, Global, RenderFields, PlatSounds) = Trackchange
+[
+	//* height is the distance the track/train will move. By default, the track starts in its top position 
+	//* and goes downward (This can be changed in the Flags section #8).
+	height(integer) : "传送高度" : 0
+	spawnflags(flags) =
+	[
+		//* Auto activate and relink may not be funcional
+		1: "自动激活火车" : 0
+		2: "重新连接路径" : 0
+		8: "先连接第二路径" : 0
+		16: "只能旋转" : 0
+		64: "旋转x轴" : 0
+		128: "旋转y轴" : 0
+	]
+	//* rotation is the amount in degrees the track will turn to line up with the new track.
+	rotation(integer) : "转动范围" : 0
+	train(target_destination) : "要控制的实体"
+	//* toptrack is the Name (targetname) of the last path_corner-track in the upper area, or last area, of the track.
+	toptrack(target_destination) : "第一路径(path_track)"
+	//* bottomtrack is the Name (targetname) of the first path_corner-track in the lower area, or next area, of the track
+	bottomtrack(target_destination) : "第二路径(path_track)"
+	//* speed is the speed in units per second that the track platform will move downward. 
+	//* (If the #16 Rotate Only flag is set, this is just the speed of rotation).
+	speed(integer) : "运动/转动速度" : 0
+//*
+//* The first path_track-corner should not have a Next stop target (target). Instead, where it says Fire on 
+//* dead end (netname), enter a value equal to the Name (targetname) of the func_trackautochange. Now, when 
+//* the train reaches the path_track-corner, it will stop, then activate the func_trackautochange. 
+//* When the it gets to the bottom, the train will continue on to the next path_track-corner defined 
+//* by Bottom track (bottomtrack) in the func_trackautochange properties.
+//*
+]
+
+@BaseClass base(Targetname, Master, Target) = Trigger
+[
+	delay(string) : "引发前延时" : "0"
+	killtarget(target_destination) : "清除的实体"
+	netname(target_destination) : "目标路径"
+//* style commented out, seems to serve no purpose besides adding 
+//* to the lightdata load.
+//*	style(integer) : "风格" : 32
+	sounds(choices) : "声音风格" : 0 = 
+	[
+		0: "No Sound, None"
+		//* the rest of these may or may not work, copied from button
+		1: "Big zap & Warmup"
+		2: "Access Denied"
+		3: "Access Granted"
+		4: "Quick Combolock"
+		5: "Power Deadbolt 1"
+		6: "Power Deadbolt 2"
+		7: "Plunger"
+		8: "Small zap"
+		9: "Keycard Sound"
+		10: "Buzz"
+		11: "Buzz Off"
+		14: "Lightswitch"
+	]
+	message(string) : "信息(set sound too)"
+	spawnflags(flags) = 
+	[
+//*		1: "非玩家使用":0
+		2: "只能由实体引发":0
+		4: "可推动实体引发": 0
+	]
+]
+
+@BaseClass size(-16 -16 0, 16 16 32) color(0 0 200) base(Targetname, Appearflags, Angles) = Weapon []
+
+@BaseClass = ZHLT
+[
+	zhlt_lightflags(choices) :"灯光标识 (Zhlt 2.2+)" : 0 =
+	[
+		0: "普通"
+		1: "深入"
+		2: "不透明"
+		3: "不透明+深入"
+		6: "不透明+凹陷修正"
+	]
+	light_origin(string) : "灯光起源 (Zhlt 2.2+)"
+]
+
+//
+// Entities
+//
+
+@PointClass base(Targetname) iconsprite("sprites/CS/AmbientGeneric.spr") = ambient_generic : "Universal sound Ambient"
+[
+	message(sound) : "声音文件名"
+	health(integer) : "音量 (10 = 最大)" : 10
+	preset(choices) :"声音动态调整" : 0 =
+	[
+		0: "无"
+		1: "巨大机器"
+		2: "大机器"
+		3: "机器"
+		4: "缓慢渐弱"
+		5: "渐弱"
+		6: "快速渐弱"
+		7: "缓慢脉冲"
+		8: "脉冲"
+		9: "快速脉冲"
+		10: "缓慢震荡"
+		11: "震荡"
+		12: "快速震荡"
+		13: "最慢倾斜"
+		14: "极慢倾斜"
+		15: "缓慢倾斜"
+		16: "快速倾斜"
+		17: "极快倾斜"
+		18: "最快倾斜"
+		19: "旋转震荡"
+		20: "旋转脉冲"
+		21: "随机倾斜"
+		22: "快速随机倾斜"
+		23: "音量递增"
+		24: "反向传播"
+		25: "Bizzare"
+		26: "行星"
+		27: "折磨人"
+	]
+	volstart(integer) : "开始音量" : 0
+	fadein(integer) : "渐弱的时间(0-100)" : 0
+	fadeout(integer) : "递增的时间(0-100)" : 0
+	pitch(integer) : "倾斜时间(100最大)" : 100
+	pitchstart(integer) : "开始倾斜" : 100
+	spinup(integer) : "旋转高的时间(0-100)" : 0
+	spindown(integer) : "旋转低的时间(0-100)" : 0
+	lfotype(integer) : "低频震荡类型(0-3)" : 0
+	lforate(integer) : "低频震荡速度(0-1000)" : 0
+	lfomodpitch(integer) : "低频震荡倾斜程度(0-100)" : 0
+	lfomodvol(integer) : "低频震荡音量(0-100)" : 0
+	cspinup(integer) : "增加的旋转程度" : 0
+	spawnflags(flags) =
+	[
+		1: "播放到各处" : 0
+		2: "小范围" : 0
+		4: "中范围" : 1
+		8: "大范围" : 0
+		16:"开始时静音":0
+		32:"不循环播放":0
+	]
+]
+
+@PointClass iconsprite("sprites/CS/Armoury.spr") size(-16 -16 0, 16 16 16) = armoury_entity : "Items in the armoury" 
+[
+	item(choices)  : "物品" : 0 = 
+	[
+		0: "weapon_mp5"
+		1: "weapon_tmp"
+		2: "weapon_p90"
+		3: "weapon_mac10"
+		4: "weapon_ak47"
+		5: "weapon_sg552"
+		6: "weapon_m4a1"
+		7: "weapon_aug"
+		8: "weapon_scout"
+		9: "weapon_g3sg1"
+		10: "weapon_awp"
+		11: "weapon_m3"
+		12: "weapon_xm1014"
+		13: "weapon_m249"
+		14: "闪光弹"
+		15: "手雷"
+		16: "防弹衣"
+		17: "防弹衣+头盔"
+		18: "烟雾弹"
+	]
+//*
+//*note: count always resets to only one item after first round
+//*
+	count(integer) : "数量" : 1
+]
+
+@PointClass base(Targetname, Angles, RenderFields) size(-16 -16 0, 16 16 72) iconsprite("sprites/CS/monster.spr") = cycler : "Monster Cycler" 
+[
+	model(studio) : "模型文件"
+]
+
+@PointClass base(Targetname, Angles, RenderFields) iconsprite("sprites/CS/CyclerSprite.spr") = cycler_sprite : "Sprite Cycler" 
+[
+	model(sprite) : "图标或模型文件"
+	sequence(string) : "模型动作的指定" : "" 
+	framerate(integer) : "每秒播放帧数" : 10
+]
+
+@PointClass sprite() base(Targetname, Angles, RenderFields) size(-4 -4 -4, 4 4 4) iconsprite("sprites/CS/wreck.spr") = cycler_wreckage : "Wreckage" 
+[
+	framerate(string) : "每秒播放帧数" : "10.0"
+	model(sprite) : "图标文件名" : "sprites/dot.spr"
+	scale(string) : "缩放" : "1.0"
+	spawnflags(flags) =
+	[
+		32: "锁定" : 0
+		64: "开始即播放" : 0
+	]
+]
+
+//
+// Environmental effects
+//
+
+//* the beam can lead to network lag due to continous changing animation.
+@PointClass base(Targetname, BeamStartEnd, RenderFxChoices) size(-16 -16 -16, 16 16 16) iconsprite("sprites/CS/beam.spr") = env_beam : "Energy Beam Effect"
+[
+	renderamt(integer) : "亮度(1 - 255)" : 100
+	rendercolor(color255) : "颜色 (R G B)" : "0 0 0"
+	//* If you only give the beam one endpoint, then radius will specifies how
+	//* far away the other endpoint should be (randomly) placed.
+	Radius(integer) : "光线距离" : 256
+	life(string) : "光线持续时间(0为持续发光)" : "1"
+	BoltWidth(integer) : "光线粗细 (0-255)" : 20
+	NoiseAmplitude(integer) : "噪点数量 (0-255)" : 0
+	texture(sprite) : "图标文件" : "sprites/laserbeam.spr"
+	TextureScroll(integer) : "纹理滚动速度 (0-100)" : 35
+	framerate(integer) : "每10秒播放帧数" : 0
+	framestart(integer) : "开始帧数" : 0
+	StrikeTime(string) : "发射间隔时间(秒)" : "1"
+	damage(string) : "每秒伤害力" : "0"
+	spawnflags(flags) = 
+	[
+		1 : "开始时发射" : 0
+		2 : "锁定" : 0
+		4 : "随机发射" : 0
+		8 : "环形光" : 0
+		16: "发射处冒火花" : 0
+		32: "接受处冒火花" : 0
+		64: "绘制痕迹" : 0
+		128: "开始点变暗" : 0
+		256: "结束点变暗" : 0
+	]
+]
+
+@PointClass base(Targetname, Angles) size(-4 -4 -4, 4 4 4) = env_beverage : "Beverage Dispenser"
+[
+	health(integer) : "饮料数量" : 10
+	skin(choices) : "饮料类型" : 0 = 
+	[
+		0 : "可口可乐"
+		1 : "雪碧"
+		2 : "Diet Coke"
+		3 : "橙汁"
+		4 : "Surge"
+		5 : "Moxie"
+		6 : "随机"
+	]
+]
+
+@PointClass base(Targetname, Angles) size(-16 -16 -16, 16 16 16) color(255 0 0) iconsprite("sprites/CS/blood.spr") = env_blood : "Blood Effects" 
+[
+	color(choices) : "血的颜色" : 0 =
+	[
+		0 : "黑/白色"
+		1 : "黄色"
+		2 : "红色"
+	]
+	amount(string) : "血的数量(damage to simulate)" : "100"
+	spawnflags(flags) =
+	[
+		1: "随机方向" : 0
+		2: "血流" : 0
+		4: "玩家身上" : 0
+		8: "粘到墙上" : 0
+	]
+]
+
+//* Bubbles cannot drift sideways with this entity; use an env_model and
+//* "valve/models/pipe_bubbles.mdl" instead.
+@SolidClass base(Targetname) = env_bubbles : "Bubble Volume" 
+[
+	density(integer) : "水泡密度" : 2
+	frequency(integer) : "水泡间隔" : 2
+	current(integer) : "水泡速度" : 0
+	spawnflags(Flags) = 
+	[
+		1 : "开始时关闭" 	: 0
+	]
+]
+
+@PointClass base(Targetname) size(-16 -16 -16, 16 16 16) iconsprite("sprites/CS/bang.spr") = env_explosion : "Explosion" 
+[
+	iMagnitude(Integer) : "爆炸范围" : 100
+	spawnflags(flags) =
+	[
+		1: "不产生伤害" : 0
+		2: "重复爆炸" : 0
+		4: "不产生火球" : 0
+		8: "不产生烟" : 0
+		16: "不留下印子" : 0
+		32: "不产生火花" : 0
+	]
+]
+
+@PointClass base(Targetname) size(-16 -16 -16, 16 16 16) = env_funnel : "Large Portal Funnel" 
+[
+	spawnflags(flags) =
+	[
+		1: "反向" : 0
+	]
+]
+
+@PointClass base(Targetname) iconsprite("sprites/CS/EnvGlobal.spr") color(255 255 128) = env_global : "Global State"
+[
+	globalstate(string) : "全局设置"
+	triggermode(choices) : "引发模式" : 0 =
+	[
+		0 : "关"
+		1 : "开"
+		2 : "死亡"
+		3 : "锁定"
+	]
+	initialstate(choices) : "初始状态设置" : 0 =
+	[
+		0 : "关"
+		1 : "开"
+		2 : "死亡"
+	]
+	spawnflags(flags) =
+	[
+		1 : "设为初始状态" : 0
+	]
+]
+
+@PointClass sprite() base(Targetname, RenderFields) size(-4 -4 -4, 4 4 4) color(30 100 0) iconsprite("sprites/CS/envglow.spr") = env_glow : "Light Glow/Haze" 
+[
+	model(sprite) : "图标文件" : "sprites/glow01.spr"
+	scale(integer) : "缩放比例" : 1
+]
+
+@PointClass base(Targetname) iconsprite("sprites/CS/fade.spr") = env_fade : "Screen Fade" 
+[
+	spawnflags(flags) =
+	[
+		1: "反向渐变" : 0
+		2: "调整" : 0
+		4: "Activator Only" : 0
+	]
+	duration(string) : "过程持续时间 (秒)" : "2"
+	holdtime(string) : "保持时间 (秒)" : "0"
+	renderamt(integer) : "渐变的Alpha值" : 255
+	rendercolor(color255) : "设置屏幕颜色 (R G B)" : "0 0 0"
+]
+
+//* NOT YET SUPPORTED BY COUNTER-STRIKE AS OF VERSION 1.3 WITH HALF-LIFE VERSION 1.1.0.8
+@PointClass base(Targetname) = env_fog : "Global Fog Properties"
+[
+	fadein(integer) : "淡入时间" : 0
+	holdtime(string) : "持续时间 (0 为永远保持)" : "0"
+	fadeout(integer) : "淡出时间" : 0
+	startdist(integer) : "开始位置" : 0
+      enddist(integer) : "结束位置" : 1000
+	rendercolor(color255) : "雾的颜色(R G B)" : "255 255 255"
+	spawnflags(flags) =
+	[
+		1 : "开始时激活"   : 0
+	]
+]
+
+//*may cause network lag due to changing animation.
+@PointClass base(Targetname, RenderFxChoices, Angles) size(-16 -16 -16, 16 16 16) iconsprite("sprites/CS/laser.spr") = env_laser : "Laser Beam Effect"
+[
+	LaserTarget(target_destination) : "终点实体" 
+	renderamt(integer) : "亮度(1 - 255)" : 100
+	rendercolor(color255) : "颜色(R G B)" : "0 0 0"
+	width(integer) : "光线直径(0-255)" : 20
+	NoiseAmplitude(integer) : "噪点数量(0-255)" : 0
+	texture(sprite) : "图标文件" : "sprites/laserbeam.spr"
+	EndSprite(sprite) : "结束点的图标" : ""
+	TextureScroll(integer) : "纹理滚动速度(0-100)" : 35
+	framestart(integer) : "开始播放的帧" : 0
+	damage(string) : "每秒伤害力" : "100"
+	spawnflags(flags) = 
+	[
+		1 : "开始时发射" : 0
+		16: "发射处冒火花" : 0
+		32: "结束处冒火花" : 0
+		64: "绘制痕迹" : 0
+	]
+]
+
+@PointClass base(Targetname, Target) iconsprite("sprites/CS/Announcement.spr") = env_message : "HUD Text Message" 
+[
+	message(string) : "信息文本"
+	spawnflags(flags) =
+	[
+		1: "只对一个玩者显示" : 0
+		2: "所有玩者" : 0
+	]
+	messagesound(sound) : "声音效果"
+	messagevolume(string) : "音量 0-10" : "10"
+	messageattenuation(Choices) : "声音范围" : 0 =
+	[
+                0 : "小"
+		1 : "中"
+		2 : "大"
+		3 : "播放到各处"
+	]
+]
+
+//*beta tested by [dmv]Cross, works in STEAM CS 1.6
+@PointClass base(Targetname) = env_rain : "rain Properties"
+[]
+
+@PointClass base(Targetname, Target, RenderFields) size(-16 -16 -16, 16 16 16) color(100 100 0) iconsprite("sprites/CS/render.spr") = env_render : "Render Controls"
+[
+	spawnflags(flags) =
+	[
+		1: "不修改渲染效果" : 0
+		2: "不修改透明度" : 0
+		4: "不修改渲染模式" : 0
+		8: "不修改渲染色" : 0
+	]
+]
+
+@PointClass base(Targetname) = env_shake : "Screen Shake" 
+[
+	spawnflags(flags) =
+	[
+		1: "整个地图" : 0
+	]
+	amplitude(string) : "地震等级 0-16" : "4"
+	radius(string) : "影响范围" : "500"
+	duration(string) : "持续时间(秒)" : "1"
+	frequency(string) : "地震频率(0.1-255.0)" : "2.5"
+]
+
+@PointClass base(gibshooterbase, RenderFields) size(-16 -16 -16, 16 16 16) = env_shooter : "Model Shooter"
+[
+	shootmodel(studio) : "模型文件" : ""
+	shootsounds(choices) :"声音" : -1 =
+	[
+		-1: "无"
+		0: "玻璃"
+		1: "木头"
+		2: "金属"
+		3: "肉"
+		4: "混凝土"
+	]
+	scale(string) : "模型比例" : ""
+	skin(integer) : "模型的子模型" : 0
+]
+
+@PointClass base(Targetname) size(-4 -4 -4, 4 4 4) color(30 100 0) iconsprite("sprites/CS/smoke.spr") = env_smoker : "Smoke" 
+[
+	health(integer) : "烟雾强度" : 1
+	scale(integer) : "烟雾比例" : 1
+]
+
+//*
+//*this changes sound for the player UNTIL IT IS RESET by another env sound.  make sure you reset it!
+//*
+@PointClass iconsprite("sprites/CS/EnvSound.spr") = env_sound : "DSP Sound" 
+[
+	radius(integer) : "实体范围" : 128
+	roomtype(Choices) : "声音类型" : 0 =
+	[
+		0 : "无"
+		1 : "普通"
+		
+		2 : "金属(小)"
+		3 : "金属(中)"
+		4 : "金属(大)"
+	
+		5 : "地道(小)"
+		6 : "地道(中)"
+		7 : "地道(大)"
+	
+		8 : "房间(小)"
+		9 : "房间(中)"
+		10: "房间(大)"
+
+		11: "活跃(小)"
+		12: "活跃(中)"
+		13: "活跃(大)"
+
+		14: "水下(小)"
+		15: "水下(中)"
+		16: "水下(大)"
+
+		17: "混凝土(小)"
+		18: "混凝土(中)"
+		19: "混凝土(大)"
+
+		20: "增大(小)"
+		21: "增大(中)"
+		22: "增大(大)"
+
+		23: "回音(小)"
+		24: "回音(中)"
+		25: "回音(大)"
+
+		26: "屋顶(小)"
+		27: "屋顶(中)"
+		28: "屋顶(大)"
+	]
+]
+
+//*beta tested by [dmv]Cross, works in STEAM CS 1.6
+@PointClass base(Targetname) = env_snow : "snow Properties"
+[]
+
+@PointClass base(Targetname, Angles) size(-16 -16 -16, 16 16 16) iconsprite("sprites/CS/EnvSpark.spr") = env_spark : "Spark" 
+[
+	MaxDelay(string) : "火花延时" : "0"
+	spawnflags(flags) =
+	[
+		32: "锁定" : 0
+		64: "开始打开" : 0
+	]
+]
+
+@PointClass sprite() base(Targetname, Angles, RenderFields) size(-4 -4 -4, 4 4 4) iconsprite("sprites/CS/sprite.spr") = env_sprite : "Still Sprite Effect" 
+[
+	framerate(string) : "每秒帧数" : "10.0"
+	model(sprite) : "图标文件" : "sprites/glow01.spr"
+	scale(integer) : "缩放" : 1
+	spawnflags(flags) =
+	[
+		1: "开始打开" : 0
+		2: "只播放一次" : 0
+	]
+]
+
+
+//
+// game entities (requires Half-Life 1.0.0.9)
+//
+
+@PointClass base(Targetname, Master, Targetx) iconsprite("sprites/CS/GameCounter.spr") = game_counter : "Fires when it hits limit"
+[
+	spawnflags(flags) =
+	[
+		1: "引发后清除" : 0
+		2: "引发后复位" : 1
+	]
+	frags(integer) : "初始值" : 0
+	health(integer) : "限制值" : 10
+]
+
+@PointClass base(Targetname, Master, Target) iconsprite("sprites/CS/GameCounterSet.spr") = game_counter_set : "Sets a game_counter"
+[
+	spawnflags(flags) =
+	[
+		1: "引发后清除" : 0
+	]
+	frags(integer) : "新值" : 10
+]
+
+@PointClass base(Targetname) iconsprite("sprites/CS/GameEnd.spr") = game_end : "End this multiplayer game" 
+[
+	master(string) : "属主" 
+]
+
+//* buggy entity, must use with weapon strip to avoid giving duplicate 
+//* weapons to a player and causing a crash.
+@PointClass base(Targetname) iconsprite("sprites/CS/GamePlayerEquip.spr") = game_player_equip : "Initial player equipment"
+[
+	master(string) : "阵营" : ""	
+	spawnflags(flags) =
+	[
+		1: "只能引发" : 0
+	]
+	weapon_knife (choices) : "小刀" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]
+
+	weapon_usp (choices) : "USP(45acp子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_glock18 (choices) : "Glock 18(9mm子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_deagle (choices) : "沙漠之鹰(50ae子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_p228 (choices) : "P-228(357sig子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_elite (choices) : "Beretta Elites(9mm子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_fiveseven (choices) : "Five-Seven(57mm子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_m3 (choices) : "Benelli M3(12 Gauge)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_xm1014 (choices) : "Benelli XM1014(12 Gauge)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_mp5navy (choices) : "MP5(9mm子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_tmp (choices) : "TMP(9mm子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_p90 (choices) : "FN P90(57mm子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]
+
+	weapon_mac10 (choices) : "Mac-10(45acp子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_ump45 (choices) : "UMP 45(45acp子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_ak47 (choices) : "AK-47(762nato子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_sg552 (choices) : "SG552(556nato子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_m4a1 (choices) : "M4A1(556nato子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_aug (choices) : "Aug(556nato子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_scout (choices) : "Scout(762nato子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_awp (choices) : "AWP(338magnum子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_g3sg1 (choices) : "G3/SG-1(762nato子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_sg550 (choices) : "SG550(556nato子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_m249 (choices) : "M249(556natobox子弹)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+	weapon_famas (choices) : "CS 1.6 Famas(762nato)" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]
+
+	weapon_galil (choices) : "CS 1.6 Galil(556natobox)"  : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]
+
+	weapon_shield (choices) : "CS 1.6 盾牌" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]
+	
+	item_kevlar (choices) : "防弹衣" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	item_assaultsuit (choices) : "防弹衣 + 头盔" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_flashbang (choices) : "闪光弹" : 0 = 
+	[
+		0: "No"
+		1: "1"
+		2: "2"
+	]	
+
+	weapon_hegrenade (choices) : "手雷" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_smokegrenade (choices) : "烟雾弹" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	item_thighpack (choices) : "拆弹钳" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	weapon_c4 (choices) : "C4" : 0 = 
+	[
+		0: "No"
+		1: "Yes"
+	]	
+
+	ammo_9mm (choices) : "9mm弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (30 Bullets Per Clip)"
+		2: "2 Clips"
+		3: "3 Clips (Fill Glock 18)"
+		4: "4 Clips (Fill Elites, MP5 & TMP)"
+	]	
+
+	ammo_45acp (choices) : ".45 ACP弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (12 Bullets Per Clip)"
+		2: "2 Clips"
+		3: "3 Clips"
+		4: "4 Clips (Fill USP45)"
+		5: "5 Clips"
+		6: "6 Clips"
+		7: "7 Clips"
+		8: "8 Clips (Fill Mac-10)"
+		9: "9 Clips (Fill UMP 45)"
+	]	
+
+	ammo_50ae (choices) : ".50 沙鹰弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (7 Bullets Per Clip)"
+		2: "2 Clips"
+		3: "3 Clips"
+		4: "4 Clips"
+		5: "5 Clips (Fill Desert Eagle)"
+	]	
+
+	ammo_57mm (choices) : "5.7mm弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (50 Bullets Per Clip)"
+		2: "2 Clips (Fill Five-Seven & P90)"
+	]	
+
+	ammo_357sig (choices) : ".357 SIG弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (13 Bullets Per Clip)"
+		2: "2 Clips"
+		3: "3 Clips"
+		4: "4 Clips (Fill P-228)"
+	]	
+
+	ammo_buckshot (choices) : "霰弹枪弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (8 Shells Per Clip)"
+		2: "2 Clips"
+		3: "3 Clips"
+		4: "4 Clips (Fill Benelli M3, XM1014)"
+	]	
+
+	ammo_762nato (choices) : "7.62mm NATO弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (30 Bullets Per Clip)"
+		2: "2 Clips (Fill Scout & G3/S-G1)"
+		3: "3 Clips (Fill AK-47)"
+	]	
+
+	ammo_556nato (choices) : "5.56mm NATO弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (30 Bullets Per Clip)"
+		2: "2 Clips"
+		3: "3 Fill SG552 M4A1 Aug SG550"
+	]	
+
+	ammo_556natobox (choices) : "5.56mm NATO Box弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (30 Bullets Per Clip)"
+		2: "2 Clips"
+		3: "3 Clips"
+		4: "4 Clips"
+		5: "5 Clips"
+		6: "6 Clips"
+		7: "7 Clips (Fill FN M249 Para)"
+
+	]	
+
+	ammo_338magnum (choices) : ".338 AWP弹药" : 0 = 
+	[
+		0: "No"
+		1: "1 Clip (10 Bullets Per Clip)"
+		2: "2 Clips"
+		3: "3 Clips (Fill AWP)"
+	]	
+
+	item_healthkit (choices) : "医药包" : 0 = 
+	[
+		0: "No"
+		1: "1 Healthkit = 15 Health Points"
+		2: "2 Healthkits = 30 Health Points"
+		3: "3 Healthkits = 45 Health Points"
+		4: "4 Healthkits = 60 Health Points"
+		5: "5 Healthkits = 75 Health Points"
+		6: "6 Healthkits = 90 Health Points"
+		7: "7 Healthkits = 100 Health Points"
+	]	
+
+	item_battery (choices) : "盔甲能量" : 0 = 
+	[
+		0: "No"
+		1: "1 Battery = 15 Kevlar Points"
+		2: "2 Batteries = 30 Kevlar Points"
+		3: "3 Batteries = 45 Kevlar Points"
+		4: "4 Batteries = 60 Kevlar Points"
+		5: "5 Batteries = 75 Kevlar Points"
+		6: "6 Batteries = 90 Kevlar Points"
+		7: "7 Batteries = 100 Kevlar Points"
+	]	
+
+	item_longjump (choices) : "Give HL Long Jump Module" : 0 = 
+	[
+		0: "No"
+		1: "Yes (无用的物品)"
+	]	
+]
+
+@PointClass base(Targetname) iconsprite("sprites/CS/GamePlayerHurt.spr") = game_player_hurt : "Hurts player who fires"
+[
+	master(string) : "属主" 
+	dmg(string) : "受到的伤害" : "999"
+	spawnflags(flags) =
+	[
+		1: "引发后清除" : 0
+	]
+]
+
+@PointClass base(Targetname) iconsprite("sprites/CS/GamePlayerTeam.spr") = game_player_team : "Allows player to change teams"
+[
+	master(string) : "属主"
+	spawnflags(flags) =
+	[
+		1 : "引发后清除" : 0
+		2 : "杀死玩者" : 0
+		4 : "产生碎片" : 0
+	]
+	target(string) : "game_team_master实体使用" 
+]
+
+@PointClass base(Targetname) iconsprite("sprites/CS/GameScore.spr") = game_score : "Award/Deduct Points" 
+[
+	master(string) : "属主" 
+	spawnflags(flags) =
+	[
+		1: "允许负数" : 0
+		2: "整队记分" : 0
+	]
+
+	points(integer) : "得到的分数(+/-)" : 1
+]
+
+@PointClass base(Targetname, Master, Targetx) iconsprite("sprites/CS/GameTeamMaster.spr") = game_team_master : "Team based master/relay"
+[
+	spawnflags(flags) =
+	[
+		1: "引发后清除" : 0
+	]
+	triggerstate(choices) : "引发的状态" : 0 = 
+	[
+		0: "关闭"
+		1: "打开"
+		2: "锁定"
+	]
+	teamindex(integer) : "队伍标志 (-1 = no team)" : -1
+]
+
+@PointClass base(Targetname, Master, Targetx) iconsprite("sprites/CS/GameTeamSet.spr") = game_team_set : "Sets team of team_master"
+[
+	spawnflags(flags) =
+	[
+		1: "引发后清除" : 0
+	]
+]
+
+@PointClass base(Targetname, Master, Target) iconsprite("sprites/CS/GameText.spr") = game_text : "HUD Text Message" 
+[
+	spawnflags(flags) =
+	[
+		1: "所有玩家" : 0
+	]
+	message(string) : "文本信息 (最多79单词)"
+	x(string) : "水平位置(-1，0，1)" : "-1"
+	y(string) : "垂直位置(-1，0，1)" : "-1"
+	effect(Choices) : "文本效果" : 0 =
+	[
+		0 : "淡入淡出"
+		1 : "普通"
+		2 : "扫描"
+	]
+	color(color255) : "颜色1" : "100 100 100"
+	color2(color255) : "颜色2" : "240 110 0"
+	fadein(string) : "淡入或扫描时间" : "1.5"
+	fadeout(string) : "淡出时间" : "0.5"
+	holdtime(string) : "显示时间" : "1.2"
+	fxtime(string) : "扫描时间" : "0.25"
+	channel(choices) : "频道" : 1 =
+	[
+		1 : "频道 1"
+		2 : "频道 2"
+		3 : "频道 3" 
+		4 : "频道 4"
+	]
+]
+
+@SolidClass base(Targetname) = game_zone_player : "Player Zone brush"
+[
+	master(string) : "属主" 
+	intarget(target_destination) : "Target for IN players"
+	outtarget(target_destination) : "Target for OUT players"
+	incount(target_destination) : "Counter for IN players"
+	outcount(target_destination) : "Counter for OUT players"
+]
+
+@PointClass base(gibshooterbase) iconsprite("sprites/CS/gib.spr") = gibshooter : "Gib Shooter" []
+
+@PointClass iconsprite("sprites/CS/Hostage.spr") base(PlayerClass, RenderFields) = hostage_entity : "Hostage" 
+[
+	model(string) : "模型文件" : "models/hostage.mdl"
+	skin(choices) : "肤表" : 0 =
+	[
+		0: "橘色工作服"
+		1: "衬衣"
+	]
+	body(choices) : "身体类型" : 0 =
+	[
+		-1: "随机"
+		0: "默认"
+		1: "爱因斯坦"
+		2: "黑人"
+		3: "白人"
+		4: "带眼镜的"
+	]
+]
+
+
+//
+// Info entities
+//
+
+@PointClass iconsprite("sprites/CS/BombTarget.spr") = info_bomb_target : "Bomb target point" []
+
+// NOT YET SUPPORTED BY ZHLT OR ANY COMPILER FRONTEND, AS OF 01/05/2001
+@PointClass iconsprite("sprites/CS/MapParams.spr") = info_compile_parameters : "Compile Options"
+[
+	texdata(string) : "纹理使用的内存" : "4096"
+   	estimate(choices) :"估计编译的时间?" : 0 =
+	[
+		0: "Yes"
+		1: "No"
+       ]
+	bounce(integer) : "Number of radiosity bounces" : 0
+	ambient(string) : "环境色(0.0 to 1.0, R G B)" : "0 0 0"
+	smooth(integer) : "平滑处理" : 0
+	dscale(integer) : "灯光比例" : 1
+	chop(integer) : "chop值" : 64
+	texchop(integer) : "纹理灯光尺寸" : 32
+	hullfile(string) : "定制外壳文件"
+	spawnflags(flags) =
+	[
+              1 : "运行CSG"       : 1
+              2 : "No Clip"     : 0
+              4 : "只编译实体"   : 0
+              8 : "没有天空" : 0
+             32 : "运行BSP"       : 1
+             64 : "只寻找裂缝"   : 0
+            128 : "No Clip"	    : 0
+	    256 : "运行VIS"       : 1
+            512 : "快速VIS"     : 0
+           2048 : "处理光源"       : 1
+           4096 : " Sparse" : 0
+	     8192 : "  Circus Mode" : 0
+	    16384 : "  Extra Mode " : 0
+	]
+		
+]
+
+@PointClass iconsprite("sprites/CS/HostageRescue.spr") = info_hostage_rescue : "Hostage rescue point" []
+
+// NOT YET SUPPORTED BY ZHLT OR ANY COMPILER FRONTEND, AS OF 01/05/2001
+@PointClass = info_lights_rad : "Lights RAD Override"
+[
+	spawnflags(flags) =
+	[
+              1 : "不理会RAD编译?"       : 1
+	]
+]
+
+@PointClass iconsprite("sprites/CS/MapParams.spr") = info_map_parameters : "Miscellaneous mapping parameters"
+[
+	buying(choices)  : "买武器" : 0 =
+	[
+		0: "双方"
+		1: "只有警察"
+		2: "只有匪徒"
+		3: "不能买"
+	]
+	bombradius(integer) : "C4的爆炸范围" : 500
+]
+
+@PointClass base(Targetname) iconsprite("sprites/CS/EnvTarget.spr") = info_null : "info_null (spotlight target)" []
+
+@PointClass iconsprite("sprites/CS/Terrorist.spr") base(PlayerClass) = info_player_deathmatch : "Terrorist start" []
+
+@PointClass iconsprite("sprites/CS/CT.spr") base(PlayerClass) = info_player_start : "Counter-terrorist start" []
+
+@PointClass base(Targetname) size(-4 -4 -4, 4 4 4) color(200 100 50) iconsprite("sprites/CS/EnvTarget.spr") = info_target : "Beam Target" []
+
+@PointClass size(-8 -8 0, 8 8 16) base(Targetname, PlayerClass) = info_teleport_destination : "Teleport destination" []
+
+@PointClass iconsprite("sprites/CS/VIP.spr") base(PlayerClass) = info_vip_start : "VIP start" []
+
+@PointClass decal() base(Targetname, Appearflags) = infodecal : "Decal"
+[
+	texture(decal)
+]
+
+//
+// items
+//
+
+@PointClass size(-16 -16 0, 16 16 36) base(Weapon, Targetx, RenderFields) = item_battery : "HEV battery" []
+@PointClass size(-16 -16 0, 16 16 36) base(Weapon, Targetx, RenderFields) = item_healthkit : "Small Health Kit" []
+@PointClass size(-16 -16 0, 16 16 36) base(Weapon, Targetx, RenderFields) = item_longjump : "Longjump Module" []
+
+//
+// Light entities
+//
+
+@PointClass iconsprite("sprites/lightbulb.spr") base(Targetname, Target, Light) = light : "Invisible lightsource" []
+
+@PointClass base(Targetname, Target, Light) iconsprite("sprites/CS/LightEnvironment.spr") = light_environment : "Environment" 
+[
+	angles(string) : "Pitch Yaw Roll (Y Z X)" : "0 270 0"
+	pitch(integer) : "倾斜" : -90
+//Shade is used only by Adam Foster's hack of HLRAD to vary the color of shade.
+	_diffuse_light(color255) : "颜色和范围" : "255 255 128 200"
+]
+
+@PointClass base(Targetname, Target, Angles, Light) iconsprite("sprites/CS/LightSpot.spr") = light_spot : "Spotlight" 
+[
+	pitch(integer) : "倾斜" : -90
+	_cone(integer) : "强光范围" : 30
+	_cone2(integer) : "弱光范围" : 45
+	_sky(Choices) : "作为太阳?" : 0 = 
+	[ 
+		0 : "No"
+		1 : "Yes"
+	]
+]
+
+//* ------------------------------------------------------------------------------------------------------------
+//* Triggers a sequence of up to 16 entities, at various time offsets.
+//*   To specify the list of entities for it to trigger, turn off Worldcraft's "smart edit" mode
+//* and add fields manually. The name of the field is the targetname of the entity to trigger,
+//* and the contents of the field are the time (in seconds) to wait before triggering it.
+//* 
+//*  Beware: the seconds countdown will continue thru round ends causing some events to happen into the next round.
+//*------------------------------------------------------------------------------------------------------------
+@PointClass base(Targetname) color(255 128 0) iconsprite("sprites/CS/multi_manager.spr") = multi_manager : "MultiTarget Manager" 
+[
+	spawnflags(Flags) = 
+	[
+		//* By default, a manager will ignore all inputs while it's performing a sequence.
+		//* Tick this to allow more than one sequence to run at a time.
+		1 : "多线程" : 0
+	]
+]
+
+//*
+//*multiple inputs to one switch, the AND gate
+//*
+@PointClass base(Targetname, Target) color(128 255 128) iconsprite("sprites/CS/MultiSource.spr") = multisource : "Multisource" 
+[
+	globalstate(string) : "全局状态实体"
+]
+
+@PointClass base(Targetname, Angles) size(16 16 16) color(247 181 82) iconsprite("sprites/CS/PathCorner.spr") = path_corner : "Moving platform stop"
+[
+	spawnflags(Flags) =
+	[
+		1: "不自动再次引发" : 0
+		2: "传送" : 0
+		4: "只引发一次" : 0
+	]
+	target(target_destination) : "下一个路经点"
+	message(target_destination) : "引发的实体"
+	wait(integer) : "等待时间(秒)" : 0
+//*if speed more than 2000 problems may result
+	speed(integer) : "新的速度" : 0
+	yaw_speed(integer) : "新的旋转速度" : 0
+]
+
+@PointClass base(Targetname) size(16 16 16) iconsprite("sprites/CS/PathCorner.spr") = path_track : "Train Track Path"
+[
+	target(target_destination) : "下一个路经点"
+	spawnflags(Flags) =
+	[
+		1: "禁用" : 0
+		2: "只引发一次" : 0
+		4: "颠倒第一/二路经点" : 0
+		8: "禁用火车" : 0
+	]
+	message(target_destination) : "引发的实体"
+	altpath(target_destination) : "第二路径点"
+	netname(target_destination) : "火车到死路时引发的实体"
+//if speed more than 2000 problems may result
+	speed(integer) : "新的火车速度" : 0
+]
+
+@PointClass base(Targetname) size(-16 -16 -16, 16 16 16) iconsprite("sprites/CS/PlayerWeaponStrip.spr") = player_weaponstrip : "Strips player's weapons" []
+
+//
+// Monsters
+//
+
+@PointClass iconsprite("sprites/CS/Hostage.spr") base(PlayerClass, RenderFields) size(-16 -16 0, 16 16 72) = monster_scientist : "Scientist Hostage" 
+[
+      body(Choices) : "身体类型" : -1 =
+	[
+		-1 : "随机"
+		0 : "带眼镜的"
+		1 : "爱因斯坦"
+		2 : "路德"
+		3 : "斯里克"
+	]
+]
+
+//
+// Trigger entities
+//
+
+//
+//will only trigger ONCE per MAP, will not reset or retrigger for a new round!
+//
+@PointClass base(Targetx) iconsprite("sprites/CS/TriggerAuto.spr") = trigger_auto : "AutoTrigger"
+[
+	spawnflags(Flags) =
+	[
+		1 : "引发后清除" : 1
+	]
+	globalstate(string) : "引用全局设置"
+	triggerstate(choices) : "引发设置" : 0 = 
+	[
+		0 : "关闭"
+		1 : "打开"
+		2 : "锁定"
+	]
+]
+
+//
+//before team selection, engine will cycle thru all camera views whether usable or not to show views of level.
+//
+@PointClass base(Targetname, Targetx) iconsprite("sprites/CS/TriggerCamera.spr") = trigger_camera : "Trigger Camera" 
+[
+	wait(integer) : "停留时间" : 10
+	moveto(string) : "路径点"
+	spawnflags(flags) =
+	[
+		1: "开始于玩家" : 1
+		2: "跟踪玩者" : 1
+		4: "锁定玩者" : 0
+	]
+//
+//note: max speed is 2000 or things go wrong
+//
+	speed(string) : "初始速度" : "0"
+	acceleration(string) : "递增速度" : "500"
+	deceleration(string) : "递减速度" : "500"
+]
+
+//
+//makes another trigger point to something different.
+//
+@PointClass base(Targetname, Targetx) iconsprite("sprites/CS/TriggerChangetarget.spr") = trigger_changetarget : "Trigger Change Target"
+[
+	m_iszNewTarget(string) : "新目标"
+]
+
+@SolidClass base(Trigger) = trigger_counter : "Trigger counter" 
+[
+	spawnflags(flags) = 
+	[ 
+		1 : "不显示信息" : 0 
+	]
+	count(integer) : "引发前记数" : 2
+]
+
+//
+//gravity changes player state, will have to be reset to normal as player leaves low friction area.
+//
+@SolidClass base(Trigger) = trigger_gravity : "Trigger Gravity"
+[
+	gravity(integer) : "地球引力(0.0-1)" : 1
+]
+
+@SolidClass base(Targetname, Master, Target) = trigger_hurt : "Trigger player hurt" 
+[
+	delay(string) : "引发前延时" : "0"
+	spawnflags(flags) = 
+	[ 
+		1: "只伤害一次" : 0 
+		2: "开始时关闭" : 0
+		16:"只有玩者能引发目标" : 0
+		32:"只伤害玩者" : 0
+	]
+	dmg(integer) : "伤害力" : 10
+	damagetype(choices) : "伤害类型" : 0 =
+	[
+		0 : "普通"
+		1 : "挤压"
+		2 : "子弹"
+		4 : "砍"
+		8 : "烧"
+		16 : "冷"
+		32 : "摔落"
+		64 : "爆炸"
+		128 : "打"
+		256 : "震动"
+		512 : "超声波"
+		1024 : "激光"
+		16384: "水淹"
+		32768 : "麻痹"
+		65536 : "瓦斯"
+		131072 : "毒"
+		262144 : "辐射"
+		524288 : "水淹恢复"
+		1048576 : "化学"
+		2097152 : "烧(慢)"
+		4194304 : "冷(慢)"
+	]
+]
+
+@SolidClass base(Trigger) = trigger_multiple : "Trigger: Activate multiple" 
+[
+	wait(integer) : "复位前延时" : 10
+]
+
+@SolidClass base(Trigger) = trigger_once : "Trigger: Activate once" []
+
+@SolidClass base(Trigger, Angles) = trigger_push : "Trigger player push"
+[
+	spawnflags(flags) = 
+	[ 
+		1: "只引发一次" : 0 
+		2: "开始时关闭" : 0
+	]
+//
+//speed of ~1000 needed to go up.
+//
+	speed(integer) : "推动速度" : 40
+]
+
+@PointClass base(Targetname, Targetx) iconsprite("sprites/CS/TriggerRelay.spr") = trigger_relay : "Trigger Relay"
+[
+	spawnflags(flags) =
+	[
+		1: "引发后清除" : 0
+	]
+	triggerstate(choices) : "引发状态" : 0 = 
+	[
+		0: "关闭"
+		1: "打开"
+		2: "锁定"
+	]
+]
+
+@SolidClass base(Trigger) = trigger_teleport : "Trigger teleport" []
+
+
+//
+// Function entities
+//
+
+@SolidClass = func_bomb_target : "Bomb target zone"
+[
+	target(target_destination) : "c4爆炸时引发的实体"
+]
+
+@SolidClass base(Breakable, RenderFields, ZHLT, TexLightType) = func_breakable : "Breakable Object" 
+[
+	spawnflags(flags) =
+	[
+		1 : "只能引发" : 0
+		2 : "可撞碎"	   : 0
+		4 : "可踩碎"     : 0
+		256: "铁钩/刀立即打碎" : 1
+	]
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(Targetname, Global, Master, Target, RenderFields, Angles, ZHLT, TexLightType) = func_button : "Button" 
+[
+	speed(integer) : "移动速度" : 5
+	netname(target_destination) : "再次引发的目标"
+	//* Path Target overrides Targetted Object
+	health(integer) : "耐久度" : 0
+	lip(integer) : "露出的尺寸" : 0
+	//* The number against each sound (except Lightswitch) corresponds to the wav file
+	//* played. e.g. Buzz (10) plays "buttons/button10.wav".
+	sounds(choices) : "访问声音" : 0 = 
+	[
+		0: "无"
+		1: "咝咝"
+		2: "访问通过"
+		3: "访问认可"
+		4: "快速电子锁"
+		5: "电力1"
+		6: "电力2"
+		7: "活塞"
+		8: "咝咝(小)"
+		9: "电子卡"
+		10: "嗡嗡"
+		11: "嗡嗡(关闭)"
+		14: "轻声"
+	]
+	wait(integer) : "复位前延时(-1为不自动复位)" : 3
+	delay(string) : "引发前延时" : "0"
+	spawnflags(flags) =
+	[
+		1: "不移动" : 0
+		32: "锁定" : 0
+		64: "冒火花" : 0
+		256:"接触即可引发": 0
+	]
+//* see baseclass door sound notes
+	locked_sound(choices) : "锁住时的声音" : 0 = 
+	[
+		0: "无"
+		2: "拒绝访问"
+		8: "咝咝"
+		10: "嗡嗡"
+		11: "快速关闭"
+		12: "门闩"
+	]
+	unlocked_sound(choices) : "解锁的声音" : 0 = 
+	[
+		0: "无"
+		1: "咝咝"
+		3: "访问通过"
+		4: "快速"
+		5: "断电1"
+		6: "断电2"
+		7: "活塞"
+		8: "咝咝(轻声)"
+		9: "电子卡"
+		10: "嗡嗡"
+		13: "拉开门闩"
+		14: "灯光切换"
+	]
+	locked_sentence(choices) : "锁的方式" : 0 = 
+	[
+		0: "无"
+		1: "访问"
+		2: "安全锁"
+		3: "爆炸"
+		4: "火"
+		5: "化学"
+		6: "辐射"
+		7: "堵住"
+		8: "维修"
+		9: "损坏"
+	]
+	unlocked_sentence(choices) : "解锁的方式" : 0 = 
+	[
+		0: "无"
+		1: "访问"
+		2: "安全锁"
+		3: "爆炸"
+		4: "火"
+		5: "化学"
+		6: "辐射"
+		7: "堵住"
+		8: "维修"
+	]
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass = func_buyzone : "Buy zone" 
+[
+	team(choices) : "阵营" : 0 =
+	[
+		0: "双方"
+		1: "匪徒"
+		2: "警察"
+	]
+]
+
+@SolidClass base(Targetname, Global, RenderFields, Angles, ZHLT, TexLightType) = func_conveyor : "Conveyor Belt" 
+[
+	spawnflags(flags) =
+	[
+		1 : "不推动" : 0
+		2 : "非固体" : 0
+	]
+	speed(string) : "搬运速度" : "100"
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(Door, ZHLT, TexLightType) = func_door : "Basic sliding door" []
+
+@SolidClass base(Door, Angles, ZHLT, TexLightType) = func_door_rotating : "Rotating door" 
+[
+	spawnflags(flags) =
+	[
+		2 : "反向转动" : 0
+		16: "只朝一个方向打开" : 0
+		64: "X轴" : 0
+		128: "Y轴" : 0
+	]
+	distance(integer) : "转动角度(deg)" : 90
+]
+//*may not work in LINUX system servers.
+@SolidClass = func_escapezone : "Terrorist escape zone" []
+
+//*
+//* friction changes player state, will have to be reset to normal as player leaves low friction area.
+//* 0% = No friction, 100% = Normal Friction
+//*
+@SolidClass base(RenderFields, ZHLT, Appearflags, TexLightType) = func_friction : "Surface with a change in friction" 
+[
+	modifier(integer) : "摩擦力(0 - 100)" : 15
+]
+
+//     Notes, from info by FJL:
+//     func_grencatch checks for what type grenade falls in its space. If for instance, func_grencatch
+//     is set up to check for a smokegrenade, then the smokegrenade must be thrown and
+//     land within the solid entities occupied space for it to trigger another entity.
+//     The hegrenade is buggy and does not work. 
+//     I also do not really know what the "Disable On Grenade" field is for either. 
+//     This entity actually will work on multiplayer games but will only function ONCE per MAP, not per round.
+
+@SolidClass = func_grencatch : "Grenade Check"
+[
+      triggerongrenade(string) : "目标"
+	grenadetype(choices): "手雷类型" : 0 =
+	[
+		0: "闪光弹"
+		1: "烟雾弹"
+	]
+      disableongrenade(string) : "Disable On Grenade"
+]
+
+@SolidClass base(Targetname, Global, RenderFields, ZHLT, TexLightType) = func_guntarget : "Moving platform" 
+[
+	target(target_source) : "路径点"
+	speed(integer) : "移动速度" : 100
+	message(target_source) : "引发的实体"
+	health(integer) : "耐久度" : 0
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(Global, RenderFields, ZHLT, TexLightType) = func_healthcharger: "Wall health recharger" 
+[
+	//* dmdelay may not work in CS
+	dmdelay(integer) : "复位前延时" : 0
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass = func_hostage_rescue : "Hostage rescue zone" []
+
+@SolidClass base(Targetname, RenderFields, ZHLT, TexLightType) = func_illusionary : "Fake Wall/Light" 
+[
+
+	skin(choices) : "内容" : -1 =
+	[
+		-1: "空"
+		-3: "水"
+		-4: "黏液"
+		-5: "熔岩"
+		-7: "光线"
+		-16: "梯状物"
+	]
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+//* Creates an invisible, climbable field.
+@SolidClass base(Targetname) = func_ladder : "Ladder" []
+
+@SolidClass base(Targetname) = func_mortar_field : "Mortar Field" 
+[
+	m_flSpread(integer) : "精度" : 64
+	m_iCount(integer) : "重复次数" : 1
+	m_fControl(Choices) : "对象" : 0 =
+	[
+		0 : "随机"
+		1 : "激活者"
+		2 : "桌面"
+	]
+	m_iszXController(target_destination) : "X 控制实体"
+	m_iszYController(target_destination) : "Y 控制实体"
+]
+
+//* Only partially implemented, some keys don't work properly. 
+//* NOTE: the continous changing animation can lead to lag.
+@SolidClass base(Targetname, Global, Angles, RenderFields, ZHLT, Appearflags, TexLightType) = func_pendulum : "Swings back and forth" 
+[
+	speed(integer) : "摆动速度" : 100
+	distance(integer) : "摆动角度" : 90
+	damp(integer) : "摆动阻力(0-1000)" : 0
+	dmg(integer) : "伤害力" : 0
+	spawnflags(flags) =
+	[
+		1: "开始打开" : 0
+		8: "非固体" : 0
+		16: "自动返回" : 0
+		64: "X轴" : 0
+		128: "Y轴" : 0
+	]
+	_minlight(string) : "最小灯光等级" : "0"
+//*	_minlight(integer) : "_minlight" : 0
+]
+
+@SolidClass base(Targetname, Global, RenderFields, PlatSounds, ZHLT, TexLightType) = func_plat : "Elevator" 
+[
+	spawnflags(Flags) =
+	[
+		1: "锁定" : 0
+	]
+	height(integer) : "传送高度（可以负数）" : 0
+	speed(integer) : "速度" : 50
+	_minlight(string) : "最小灯光等级" : "0"
+]	
+
+@SolidClass base(Targetname, Global, Angles, RenderFields, ZHLT, TexLightType, PlatSounds) = func_platrot : "Moving Rotating platform" 
+[
+	spawnflags(Flags) =
+	[
+		1: "锁定" : 1
+		64: "X轴" : 0
+		128: "Y轴" : 0
+	]
+	speed(integer) : "速度" : 50
+	height(integer) : "传送高度（可以负数）" : 0
+	rotation(integer) : "旋转范围" : 0
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(Breakable, RenderFields, ZHLT, TexLightType) = func_pushable : "Pushable object"
+[
+	size(choices) : "尺寸" : 0 =
+	[
+		0: "点"
+		1: "玩家尺寸"
+		2: "大尺寸"
+		3: "玩家蹲下"
+	]
+	spawnflags(flags) =
+	[
+		1 : "只能引发" : 0
+		2 : "可撞碎" : 0
+		4 : "可压碎" : 0
+                128: "可打碎" : 1
+		256: "铁钩/刀立即打碎" : 1
+	]
+	friction(integer) : "摩擦力(0-400)" : 50
+	buoyancy(integer) : "浮力" : 20
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(Global, RenderFields, ZHLT, TexLightType) = func_recharge: "Battery recharger" 
+[
+	 dmdelay(integer) : "复位前延时" : 0
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+//* Like func_button, except it rotates.
+@SolidClass base(Targetname, Global, Master, Target, Angles, RenderFields, ZHLT, TexLightType) = func_rot_button : "RotatingButton" 
+[
+	delay(string) : "引发前延时" : "0"
+	//* changetarget will change the button's target's TARGET field to the button's changetarget when button is pressed.
+	changetarget(target_destination) : "变化的目标名"
+	speed(integer) : "转动速度" : 50
+	health(integer) : "耐久度" : 0
+	//* The number against each sound corresponds to the wav file
+	//* played. e.g. Squeaky (1) plays "buttons/lever1.wav".
+	sounds(choices) : "转动声音" : 21 = 
+	[
+		21: "吱呀"
+		22: "吱呀2"
+		23: "压挤声"
+		24: "齿轮转动声"
+		25: "放气"
+	]
+	wait(choices) : "复位前延时" : 3 =
+	[
+		-1: "不关闭"
+		 3: "3秒(默认)"
+	]
+	distance(integer) : "转动角度" : 90
+	spawnflags(flags) =
+	[
+		1 : "非固体" : 0
+		2 : "反向转动" : 0
+		32: "锁定" : 0
+		64: "X轴" : 0
+		128: "Y轴" : 0
+		256:"接触即可引发": 0
+	]
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(Targetname, Global, Angles, RenderFields, ZHLT, TexLightType) = func_rotating : "Rotating Object"
+[
+	speed(integer)	: "旋转速度" : 0
+	volume(integer) : "音量(10为最大)" : 10
+	fanfriction(integer) : "旋转阻力(0 - 100%)" : 20
+	//* The number against each sound corresponds to the wav file
+	//* played. e.g. Slow Rush (2) plays "fans/fan2.wav".	
+	sounds(choices) : "转动声音" : 0 =
+	[
+		0 : "无" 
+		1 : "呜呜"
+		2 : "缓慢冲击"
+		3 : "摇摆"
+		4 : "快速"
+		5 : "平滑"
+	]
+	//* The sound to play while active. This will only be used if "Fan Sounds" is set to "No Sound".
+	message(sound) : "自定义声音"
+	spawnflags(flags) =
+	[
+		1 : "开始打开" 		: 0
+		2 : "反向运动" : 0
+		4 : "X轴" 		: 0
+		8 : "Y轴" 		: 0
+		16: "真实感"		: 0
+		32: "转动伤害"		: 0
+		64: "非固体"		: 0
+		128: "小声音" : 0
+		256: "普通声音" : 0
+		512: "大声音" : 1	
+	]
+	_minlight(string) : "最小灯光等级" : "0"
+//*	_minlight(integer) : "_minlight" : 0
+	spawnorigin(string) : "位置" : "0 0 0"
+	dmg(integer) : "伤害力" : 0
+]
+
+@SolidClass base(BaseTank, ZHLT, TexLightType) = func_tank : "Brush MG Turret" 
+[
+	bullet(choices) : "子弹类型" : 0 = 
+	[
+		0: "无"
+		1: "9毫米"
+		2: "MP5"
+		3: "12毫米"
+	]
+]
+
+@SolidClass = func_tankcontrols : "Tank controls"
+[
+	target(target_destination) : "目标"
+]
+
+@SolidClass base(BaseTank, ZHLT, TexLightType) = func_tanklaser : "Brush Laser Turret" 
+[
+	laserentity(target_source) : "env_laser实体名称"
+]
+
+@SolidClass base(BaseTank, ZHLT, TexLightType) = func_tankmortar : "Brush Mortar Turret" 
+[
+	iMagnitude(Integer) : "爆炸威力" : 100
+]
+
+@SolidClass base(Trackchange) = func_trackautochange : "Automatic track changing platform"
+[
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(Trackchange, ZHLT, TexLightType) = func_trackchange : "Train track changing platform"
+[
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(Targetname, Global, Angles, RenderFields, ZHLT, TexLightType) = func_tracktrain : "Track Train" 
+[
+	spawnflags(flags) =
+	[
+		1 : "不倾斜" : 0
+		2 : "不能控制" : 0
+		8 : "非固体" : 0
+	]
+	target(target_destination) : "开始路径点"
+//*
+//*if startspeed is not 0, then maybe no train sounds
+//*
+	//* The number against each sound corresponds to the wav file
+	//* played. e.g. Rail 1 plays "plats/ttrain1.wav".
+	sounds(choices) : "声音" : 0 =
+	[
+		0: "无"
+		1: "Rail 1"
+		2: "Rail 2"
+		3: "Rail 3"
+		4: "Rail 4"
+		5: "Rail 6"
+		6: "Rail 7"
+	]
+//*
+//*distance between wheels relates to stability in turns
+//*
+	wheels(integer) : "车轮间距" : 50
+//*
+//*relates to how high above track ORIGIN brush for train runs.
+//*
+	height(integer) : "离开路径点的高度" : 4
+//*
+//*note: max speed is >2000 or things go wrong
+//*and if startspeed is not 0, then maybe no train sounds
+//*
+	startspeed(integer) : "初始速度" : 0
+	speed(integer) : "移动速度" : 64
+	dmg(integer) : "伤害力" : 0	
+	volume(integer) : "音量 (10为最大)" : 10
+//*stabilty of turn Banking depends on distance between wheels
+	bank(string) : "拐弯时的倾斜角度" : "0"
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+
+//* A func_train will not be rendered correctly once it has gone about 
+//* 4096 units from its spawn position (ie where it sits in worldcraft 
+//* space).  An invisible func_train will still be correctly moving 
+//* around your train path, it is only the visible piece of the train 
+//* that gets 'stuck'. 
+//* So try having your train sitting in the middle of worldcraft's 
+//* space when you compile the level.
+//*(note- a func_train gets its lighting info from where it sits when 
+//* compiled) 
+@SolidClass base(Targetname, Global, RenderFields, ZHLT, TexLightType) = func_train : "Moving platform" 
+[
+	target(target_source) : "开始路径点"
+	movesnd(choices) : "移动声音" : 0 = 
+	[
+		0: "无"
+		1: "大电梯1"
+		2: "大电梯2"
+		3: "电梯1"
+		4: "电梯2"
+		5: "电梯3"
+		6: "货梯1"
+		7: "货梯2"
+		8: "重型电梯"
+		9: "行李电梯"
+		10: "简易电梯"
+		11: "吱呀"
+		12: "临时电梯1"
+		13: "临时电梯2"
+	]
+	stopsnd(choices) : "停止声音" : 0 = 
+	[
+		0: "无"
+		1: "大电梯1"
+		2: "大电梯2"
+		3: "货梯"
+		4: "重型电梯"
+		5: "行李电梯"
+		6: "简易电梯"
+		7: "吱呀"
+		8: "快速"
+	]
+//*
+//*note: max speed is 2000 or things go wrong
+//*
+	speed(integer) : "移动速度" : 64
+//*
+//* avelocity is fixed speed of tumbling, cannot be changed in play
+//*
+	avelocity(string) : "偏转角速度 (Y Z X)" : "0 0 0"
+	dmg(integer) : "伤害力" : 0
+	skin(choices) : "内容" : 0 =
+	[
+		 0: "默认"
+		-1: "空"
+		-3: "水"
+//*
+//*odd slime, lava and ladder can be used, but do not behave as other slime,lava,ladders.
+//*
+		-4: "黏液"
+		-5: "熔岩"
+		-7: "光线"
+		-16: "梯子"
+	]
+	volume(string) : "音量 0.0 - 1.0" : "0.85"
+	spawnflags(flags) =
+	[
+		8 : "非固体" : 0
+	]
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass = func_traincontrols : "Train Controls"
+[
+	target(target_destination) : "目标"
+]
+
+@SolidClass base(Targetname, Angles, RenderFields, ZHLT, TexLightType) = func_vehicle : "Drivable Vehicles" 
+[
+	spawnflags(flags) =
+	[
+		1 : "不倾斜" : 0
+		2 : "不能控制" : 0
+		8 : "非固体" : 0
+	]
+	target(target_destination) : "开始的路径点"
+	sounds(choices) : "移动声音" : 0 =
+	[
+		0: "无"
+		1: "Vehicle 1"
+		2: "Vehicle 2"
+		3: "Vehicle 3"
+		4: "Vehicle 4"
+		5: "Vehicle 6"
+		6: "Vehicle 7"
+	]
+	length(integer) : "车辆长度" : 256
+	width(integer) : "车辆宽度" : 128
+	height(integer) : "离开路径点的高度" : 4
+//*
+//*note: max speed is 2000 or things go wrong
+//*
+	startspeed(integer) : "初始速度" : 0
+	speed(integer) : "移动速度" : 64
+	dmg(integer) : "伤害力" : 0	
+	volume(integer) : "音量(10为最大)" : 10
+	bank(string) : "拐弯时的倾斜角度" : "0"
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass = func_vehiclecontrols : "Vehicle Controls"
+[
+	target(target_destination) : "车辆名称"
+]
+
+@SolidClass = func_vip_safetyzone : "VIP safety zone" []
+
+@SolidClass base(Targetname, Global, RenderFields, ZHLT, TexLightType, Appearflags) = func_wall : "Wall" 
+[
+	_minlight(string) : "最小灯光等级" : "0"
+]
+
+@SolidClass base(func_wall) = func_wall_toggle : "Toggleable geometry" 
+[
+	spawnflags(flags) =
+	[
+		1 : "开始时隐藏" : 0
+	]
+]
+
+@SolidClass base(Door) = func_water : "Liquid" 
+[
+	spawnflags(flags) =
+	[
+		1 : "开始时打开" : 0
+		256:"只能引发" : 0
+	]
+	skin(choices) : "内容" : -3 =
+	[
+		-1: "空"
+		-3: "水"
+		-4: "黏液"
+		-5: "熔岩"
+		-16: "梯子(无用)"
+	]
+	WaveHeight(string) : "波浪高度" : "0"
+]
+
+
+//
+// Miscellaneous entities
+//
+
+@SolidClass base(Master, Target, Angles, RenderFields, ZHLT) = button_target : "Target Button"
+[
+	spawnflags(flags) =
+	[
+		1: "可引发" : 1
+		2: "开始打开" : 0
+	]
+]
+
+@SolidClass base(Door, ZHLT) = momentary_door : "Momentary/Continuous door" 
+[
+	spawnflags(flags) =
+	[
+		1 : "开始时打开" : 0
+	]
+]
+
+@SolidClass base(Targetname, Master, Angles, RenderFields, ZHLT) = momentary_rot_button : "Direct wheel control" 
+[
+	target(target_destination) : "目标"
+	speed(integer) : "转动速度" : 50
+	sounds(choices) : "声音" : 0 = 
+	[
+		0: "无"
+		1: "咝咝"
+		2: "访问通过"
+		3: "访问认可"
+		4: "快速电子锁"
+		5: "电力1"
+		6: "电力2"
+		7: "活塞"
+		8: "咝咝(小)"
+		9: "电子卡"
+		21: "吱吱"
+		22: "吱吱(轻)"
+		23: "齿轮摩擦"
+		24: "齿轮"
+		25: "沉闷的金属声"
+	]
+	distance(integer) : "转动角度" : 90
+	returnspeed(integer) : "自动返回速度" : 0
+	spawnflags(flags) =
+	[
+		1: "感应" : 0
+		2: "不能用" : 0
+		16: "自动返回" : 0
+		64: "X轴" : 0
+		128: "Y轴" : 0
+	]
+	_minlight(string) : "最小灯光等级" : "0"
+//*	_minlight(integer) : "_minlight" : "0"
+]
+
+
+//
+// Weapon
+//
+
+// WEAPON_C4 is a planted bomb that requires defusing. 
+// If the entity is left un-named, it will be be planted automaticly at the start of each round. 
+// If the entity is named, then only when it is targetted will the bomb will be planted.
+// A brief "click" is heard when the bomb is planted, but the voice "The bomb has been planted" does not play.
+// The bomb falls to the ground directly beneath the point at which the entity is placed in the map.
+// no func_bombtargets or info_bombtargets are needed. Defuse is normal.  The bomb cannot be picked up.
+// The best way for mappers to control timing is through the use of an outside timer/trigger,
+// rather than changing the detonatedelay, which might be overridden by servers.
+// "Trigger When Detonated" and "Trigger When Defused" are ONLY for planted bombs.
+// If these fields are given targetnames for something that cannot be
+// triggered(has no entity), it WILL have unwanted effects.
+//
+@PointClass iconsprite("sprites/CS/Armoury.spr") base(Targetname, Appearflags, Angles, Targetx, RenderFields) = weapon_c4 : "C4 Plastique Bomb"
+[
+detonatedelay(string) : "C4引爆等待时间" : "20"
+detonatetarget(string) : "爆炸时引发的实体"
+defusetarget(string) : "被拆除时引发的实体"
+]
+
+
+//
+// Xen
+//
+
+// works nicely for area detection sensor
+@PointClass base(Targetname, Target, Angles, RenderFields) size(-48 -48 0, 48 48 32 ) = xen_plantlight : "Xen Plant Light" []
+
+//the rest of these are just xen models, AFAIK
+@PointClass base(Targetname, Angles, RenderFields) size(-8 -8 0, 8 8 32 ) = xen_hair : "Xen Hair" 
+[
+	spawnflags(flags) = 
+	[
+		1 : "同步移动" : 0
+	]
+]
+
+//might stab you
+@PointClass base(Targetname, Angles, RenderFields) size(-24 -24 0, 24 24 188 ) = xen_tree : "Xen Tree" []
+
+@PointClass base(Targetname, Angles, RenderFields) size(-16 -16 0, 16 16 64 ) = xen_spore_small : "Xen Spore (small)" []
+
+@PointClass base(Targetname, Angles, RenderFields) size(-40 -40 0, 40 40 120 ) = xen_spore_medium : "Xen Spore (medium)" []
+
+@PointClass base(Targetname, Angles, RenderFields) size(-90 -90 0, 90 90 220 ) = xen_spore_large : "Xen Spore (large)" []

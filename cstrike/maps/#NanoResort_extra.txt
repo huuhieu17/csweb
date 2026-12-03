@@ -1,0 +1,13 @@
+[
+    {
+        "base": "sky",
+        "replace": {
+            "rt": "sky/REEFRT.tga",
+            "bk": "sky/REEFBK.tga",
+            "lf": "sky/REEFLF.tga",
+            "ft": "sky/REEFFT.tga",
+            "up": "sky/REEFUP.tga",
+            "dn": "sky/REEFDN.tga"
+        }
+     }
+]

@@ -1,0 +1,23 @@
+﻿//注意：配置项名和等于号中间不能留空格，配置内容和等号之间至少要留一个空格，配置项内容之间不能带空格，多个内容用“|”号连接
+[MYBAG]
+myBag1= 3Z-El|USP-THOR|Shovel_NobleGold|HEGRENADE_NANO
+myBag2= AA12-TRANS|DE_BORN|Shovel_BornBeast|HEGRENADE
+myBag3= MG13|Cop357-CL|Shovel-CL|HEGRENADE
+myBag4= M4A1_S_PREDATOR|Cop357-CL|Shovel-CL|HEGRENADE
+myBag5= M4A1_NobleGold||KNIFE|HEGRENADE
+myBag6= M82A1-THOR|DE_BORN|AXE_BEAST|HEGRENADE
+myBag7= DeathEye_Nano|DE_BORN|Shovel-CL|HEGRENADE
+[MYROLE]
+joinTeam= GR
+roleBl= FATES_BL
+roleGR= FATES_GR
+nanoClothe= 1
+CanSelectNano= 1
+NanoHook= 1
+[CROSSHAIR]
+crossType= 2
+crossColor= 0|255|0|255
+[MYNANO]
+nano= NANOCHOICE1|NANOCHOICE2|NANOCHOICE3|NANOCHOICE4|NANOCHOICE5
+[FONT]
+name= .vnarial

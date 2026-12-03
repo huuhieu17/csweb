@@ -1,0 +1,10 @@
+[SUPPLY_1]
+class= weapon
+content = KAC_UG
+odds= 400
+
+[SUPPLY_2]
+class= weapon
+content = HEGRENADE_NANO
+odds= 200
+

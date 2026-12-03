@@ -1,0 +1,45 @@
+2026-12-04 00:00:13 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:06:12 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:13:00 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:26:38 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:30:35 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:30:37 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\thuycung.graph').
+2026-12-04 00:30:46 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\thuycung.vis').
+2026-12-04 00:30:46 (ERROR): Unable to open Pathmatrix file for reading (filename: 'addons\yapb\data\train\thuycung.pmx').
+2026-12-04 00:30:46 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\thuycung.prc').
+2026-12-04 00:35:04 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:38:22 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:41:06 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:41:07 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\cf_penqueen.graph').
+2026-12-04 00:41:15 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\cf_penqueen.vis').
+2026-12-04 00:41:15 (ERROR): Unable to open Pathmatrix file for reading (filename: 'addons\yapb\data\train\cf_penqueen.pmx').
+2026-12-04 00:41:15 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\cf_penqueen.prc').
+2026-12-04 00:44:07 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:44:51 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:45:56 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:48:14 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:48:15 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#awp_lego_bricks.graph').
+2026-12-04 00:48:32 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.vis').
+2026-12-04 00:48:32 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.prc').
+2026-12-04 00:48:36 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:48:36 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.vis').
+2026-12-04 00:48:37 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.prc').
+2026-12-04 00:48:42 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:48:43 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.vis').
+2026-12-04 00:48:43 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.prc').
+2026-12-04 00:48:49 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:48:49 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.vis').
+2026-12-04 00:48:49 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.prc').
+2026-12-04 00:48:55 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:48:56 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.vis').
+2026-12-04 00:48:56 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.prc').
+2026-12-04 00:49:01 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:49:02 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.vis').
+2026-12-04 00:49:02 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#awp_lego_bricks.prc').
+2026-12-04 00:49:30 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:49:31 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#hz_floodedarea.graph').
+2026-12-04 00:49:39 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#hz_floodedarea.vis').
+2026-12-04 00:49:39 (ERROR): Unable to open Pathmatrix file for reading (filename: 'addons\yapb\data\train\#hz_floodedarea.pmx').
+2026-12-04 00:49:40 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#hz_floodedarea.prc').
+2026-12-04 00:52:05 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-04 00:53:09 (ERROR): https ca bundle is missing, tls connections will be unverified

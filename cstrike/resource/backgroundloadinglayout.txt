@@ -1,0 +1,16 @@
+resolution	1024	768
+
+suic_ui/loading/wait/1_1.tga		scaled		0	0
+suic_ui/loading/wait/1_2.tga		scaled		256	0
+suic_ui/loading/wait/1_3.tga		scaled		512	0
+suic_ui/loading/wait/1_4.tga		scaled		768	0
+
+suic_ui/loading/wait/2_1.tga		scaled		0	256
+suic_ui/loading/wait/2_2.tga		scaled		256	256
+suic_ui/loading/wait/2_3.tga		scaled		512	256
+suic_ui/loading/wait/2_4.tga		scaled		768	256
+
+suic_ui/loading/wait/3_1.tga		scaled		0	512
+suic_ui/loading/wait/3_2.tga		scaled		256	512
+suic_ui/loading/wait/3_3.tga		scaled		512	512
+suic_ui/loading/wait/3_4.tga		scaled		768	512

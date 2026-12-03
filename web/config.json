@@ -1,0 +1,17 @@
+{
+    "gamePath": "..",
+    "hostname": "CF Steve Web",
+    "map": "#cf_blacktown",
+    "mode": "td",
+    "maxPlayers": 16,
+    "httpPort": 27016,
+    "webrtcPort": 27018,
+    "gamePort": 27015,
+    "exposeGamePort": false,
+    "bots": 6,
+    "botDifficulty": 2,
+    "password": "",
+    "rconPassword": "iT8s1kpQasJC",
+    "mongodbUri": "mongodb://127.0.0.1:27017",
+    "mongodbDb": "cf_steve"
+}

@@ -1,0 +1,56 @@
+﻿//
+
+
+[HEGRENADE]
+name= HE GRENADE
+soundDir= HEGRENADE
+explodeDir= HEGRENADE
+copyWpn= HEGRENADE
+crossSize= 1|1|1|1
+moveSpeed= 255.0
+deployTime= 0.588
+copyDamage= 1.0
+gravity= 0.4
+throwSpeed= 0.8
+waitTime= 1.5
+explodeSize= 13
+isWaterProof= 1
+isShake= 0
+isBag= 1
+isBot= 1
+isRun= 1
+WpnFov= 49
+
+[HEGRENADE_NANO]
+name= Luu Dan Cuong No
+soundDir= GRENADE_NANO
+explodeDir= HEGRENADE
+copyWpn= HEGRENADE
+moveSpeed= 260
+crossSize= 1|1|1|1
+deployTime= 0.52
+copyDamage= 3.5
+gravity= 0.4
+throwSpeed= 0.75
+waitTime= 1.7
+explodeSize= 50
+isWaterProof= 1
+isShake= 1
+shakeSize= 700
+shakeRange= 150
+shakeTime= 1.5
+shakeSpeed= 1.1
+isUseGvModel= 1
+isBag= 1
+isBot= 1
+tailColor= 200|200|200|255
+copyAnim=  
+fadeColor=  
+fadeSize=  
+fadeTime=  
+smokeDir=  
+smokeSize=  
+smokeTime=  
+
+
+

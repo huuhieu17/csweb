@@ -1,0 +1,20 @@
+﻿[td]
+name= Dau Doi
+amxx= ck_mod_td.amxx
+tips= 
+[bp]
+name= Sinh Tu Dat Bom
+amxx= ck_mod_bp.amxx
+tips= 
+[ghost]
+name= Ghost
+amxx= ck_mod_ghost.amxx
+tips= 
+[TERMINATOR]
+name= Zombie V4
+amxx= ck_mod_nano.amxx
+tips= 
+[nano_d]
+name= Hero vs Zombie
+amxx= ck_mod_nano_d.amxx
+tips= 

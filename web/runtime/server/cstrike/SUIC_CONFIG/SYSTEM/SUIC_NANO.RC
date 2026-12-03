@@ -1,0 +1,400 @@
+﻿
+[GHOST_NORMAL]
+name= 普通幽灵
+weapon= NANOKNIFE
+tetina= NANOSPEEDUPPVEFFECTBASE
+chart= NANO
+sex= man
+hand= 1
+health= 2000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano2_SpeedUP_Scream
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[GHOST_EVOLVE]
+name= 进化幽灵
+weapon= NANOKNIFE
+tetina= NANOSPEEDUPPVEFFECTBASE
+chart= NANO
+sex= man
+hand= 1
+health= 5000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano2_SpeedUP_Scream
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[GHOST_ORIGIN]
+name= 母体幽灵
+weapon= NANOKNIFE
+tetina= NANOSPEEDUPPVEFFECTBASE
+chart= NANO
+sex= man
+hand= 2
+health= 8000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano2_SpeedUP_Scream
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[HULK_NORMAL]
+name= 普通绿巨人
+weapon= HULK
+tetina= NANOSPEEDUPPVEFFECTBASE
+chart= HULK
+sex= man
+hand= 1
+health= 3000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano2_SpeedUP_Scream
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[HULK_EVOLVE]
+name= 进化绿巨人
+weapon= HULKUP
+tetina= NANOSPEEDUPPVEFFECTBASE
+chart= HULK
+sex= man
+hand= 1
+health= 7000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano2_SpeedUP_Scream
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[HULK_ORIGIN]
+name= 母体绿巨人
+weapon= HULKUP
+tetina= NANOSPEEDUPPVEFFECTBASE
+chart= HULK
+sex= man
+hand= 2
+health= 11000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano2_SpeedUP_Scream
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[NURSE_NORMAL]
+name= 普通疯狂宝贝
+weapon= NURSE
+tetina= RAPPEL_EFFECT_BASE
+chart= CRAZY
+sex= woman
+hand= 1
+health= 3000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 65
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Invisible_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[NURSE_EVOLVE]
+name= 进化疯狂宝贝
+weapon= NURSEUP
+tetina= RAPPEL_EFFECT_BASE
+chart= CRAZY
+sex= woman
+hand= 1
+health= 7000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 65
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Invisible_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[NURSE_ORIGIN]
+name= 母体疯狂宝贝
+weapon= NURSEUP
+tetina= RAPPEL_EFFECT_BASE
+chart= CRAZY
+sex= woman
+hand= 2
+health= 12000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 65
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Invisible_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[ASSASSIN_NORMAL]
+name= 普通灵魂忍者
+weapon= ASSASSIN
+tetina= RAPPEL_EFFECT_BASE
+chart= ASSASSIN
+sex= man
+hand= 1
+health= 3000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= 
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[ASSASSIN_EVOLVE]
+name= 进化灵魂忍者
+weapon= ASSASSINUP
+tetina= RAPPEL_EFFECT_BASE
+chart= ASSASSIN
+sex= man
+hand= 1
+health= 7000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= 
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[ASSASSIN_ORIGIN]
+name= 母体灵魂忍者
+weapon= ASSASSINUP
+tetina= RAPPEL_EFFECT_BASE
+chart= ASSASSIN
+sex= man
+hand= 2
+health= 12000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= 
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[INK_NORMAL]
+name= 普通迷雾幽灵
+weapon= INK
+tetina= NANOSMOKEUPPVEFFECT
+chart= SMOKE
+sex= man
+hand= 1
+health= 3000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Smoke_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[INK_EVOLVE]
+name= 进化迷雾幽灵
+weapon= INKUP
+tetina= NANOSMOKEUPPVEFFECT
+chart= SMOKE
+sex= man
+hand= 1
+health= 7000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Smoke_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[INK_ORIGIN]
+name= 母体迷雾幽灵
+weapon= INKUP
+tetina= NANOSMOKEUPPVEFFECT
+chart= SMOKE
+sex= man
+hand= 2
+health= 12000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Smoke_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[GANGSI_NORMAL]
+name= 普通妖姬
+weapon= GANGSINANO
+tetina= NANOJUMPUPPVEFFECT
+chart= CORPSE
+sex= woman
+hand= 1
+health= 3000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 65
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Invisible_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[GANGSI_EVOLVE]
+name= 进化妖姬
+weapon= GANGSINANO
+tetina= NANOJUMPUPPVEFFECT
+chart= CORPSE
+sex= woman
+hand= 2
+health= 7000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 65
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Invisible_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[GANGSI_ORIGIN]
+name= 母体妖姬
+weapon= GANGSINANO
+tetina= NANOJUMPUPPVEFFECT
+chart= CORPSE
+sex= woman
+hand= 3
+health= 12000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 65
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Nano_Invisible_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[TERMINATOR]
+name= 终结者
+weapon= Terminator
+tetina= NANOSPEEDUPPVEFFECT
+chart= TERMINATOR
+sex= man
+hand= 0
+health= 5000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Terminator_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
+
+[TERMINATOR_UP]
+name= 母体终结者
+weapon= Terminator
+tetina= NANOSPEEDUPPVEFFECT
+chart= TERMINATOR
+sex= man
+hand= 0
+health= 9000
+recoverWait = 3.0
+recoverTime = 3.0
+recoverPer = 15.0
+gravity= 80
+bearKnockBack= 0.5
+skillClass= speed
+skillSound= Terminator_Skill
+skillLevel= 1
+skillWait= 5.0
+skillTime= 2.0
+skillLoss= 500
