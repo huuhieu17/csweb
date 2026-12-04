@@ -7,6 +7,7 @@ COPY web/vendor/xash3d-fwgs ./vendor/xash3d-fwgs
 RUN npm ci
 
 COPY web/tsconfig.json web/vite.config.ts ./
+COPY web/vendor/cs16-client ./vendor/cs16-client
 COPY web/client ./client
 RUN npm run build
 
