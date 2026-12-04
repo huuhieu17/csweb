@@ -44,18 +44,25 @@ Các script hỗ trợ khác trong `web/package.json`:
 
 > Dedicated server (`xash3d.exe` cùng Metamod, AMXModX, YaPB, ReGameDLL) là binary `win32-i386`, nên image Linux (`linux/amd64`) chạy tiến trình phòng đấu thông qua **Wine 32-bit + Xvfb**.
 
-### 1. Build và chạy trực tiếp từ mã nguồn
+### 1. Chạy chỉ với duy nhất file `docker-compose.yml` (không cần mã nguồn / `Dockerfile`)
+
+Copy đúng file `docker-compose.yml` lên máy chủ rồi chạy:
 
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 
-### 2. Dùng image dựng sẵn từ Docker Hub (cập nhật không mất DB)
-
-`docker-compose.yml` mặc định trỏ sẵn tới `huuhieu17/cf-steve:latest` (có thể tùy chỉnh trong `.env` theo `.env.example`):
+Khi có bản mới trên Docker Hub (`huuhieu17/cf-steve:latest`), chỉ cần chạy lại (không mất DB):
 
 ```bash
 docker compose pull
+docker compose up -d
+```
+
+### 2. Tự build Docker image từ mã nguồn trên máy
+
+```bash
+docker build -t huuhieu17/cf-steve:latest .
 docker compose up -d
 ```
 

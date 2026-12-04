@@ -13,9 +13,7 @@ services:
 
   cf-web:
     image: ${DOCKER_IMAGE:-huuhieu17/cf-steve:latest}
-    build:
-      context: .
-      dockerfile: Dockerfile
+    platform: linux/amd64
     container_name: cf-steve-web
     restart: unless-stopped
     depends_on:
