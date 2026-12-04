@@ -23,6 +23,7 @@
 #define TASK_END_ROUND  4400
 #define TASK_ZSENSE     4500
 #define TASK_ZREGEN     4600
+#define TASK_ZLOW_BLINK 4650
 #define TASK_SUPPLY     4700
 #define TASK_ZBOT_AI    4800
 #define TASK_XENO_THROW 4900
@@ -85,6 +86,8 @@ new Float:g_XenoSwingStamp[33];
 new bool:g_XenoDirectDmg = false;
 new Float:g_BotNextSlash[33];
 new Float:g_BotNextClimb[33];
+new bool:g_ZLowBlinkState = false;
+new bool:g_ZWasLowGlow[33];
 new Float:g_SpawnPts[MAX_SPAWN_PTS][3];
 new g_SpawnCount = 0;
 
@@ -230,8 +233,8 @@ public plugin_init() {
     RegisterHam(Ham_Touch, "weaponbox", "on_touch_weapon", 0);
     RegisterHam(Ham_Touch, "armoury_entity", "on_touch_weapon", 0);
     RegisterHam(Ham_Touch, "info_target", "on_supply_touch", 0);
-    RegisterHam(Ham_Weapon_PrimaryAttack, "weapon_knife", "on_knife_swing", 1);
-    RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "on_knife_swing", 1);
+    RegisterHam(Ham_Weapon_PrimaryAttack, "weapon_knife", "on_knife_swing", 0);
+    RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "on_knife_swing", 0);
 
     register_clcmd("ck_become_hero", "cmd_become_hero");
     register_clcmd("ck_zskill", "cmd_zombie_skill");
@@ -244,6 +247,7 @@ public plugin_init() {
         collect_spawn_points();
         set_task(0.20, "task_zsense_update", TASK_ZSENSE, _, _, "b");
         set_task(1.0, "task_zombie_regen", TASK_ZREGEN, _, _, "b");
+        set_task(0.25, "task_zombie_lowhp_blink", TASK_ZLOW_BLINK, _, _, "b");
         set_task(0.25, "task_zombie_bot_ai", TASK_ZBOT_AI, _, _, "b");
     }
     apply_mode_cvars();
@@ -391,6 +395,7 @@ public on_new_round() {
         g_ZEvoXp[i] = 0;
         g_TermNextThrowAt[i] = 0.0;
         g_XenoSwingStamp[i] = 0.0;
+        g_ZWasLowGlow[i] = false;
         remove_task(TASK_ZOMBIE_RES + i);
         remove_task(TASK_XENO_THROW + i);
         if (is_user_connected(i)) {
@@ -1004,6 +1009,44 @@ public task_zombie_regen() {
             if (nh > maxHp) nh = maxHp;
             set_user_health(i, nh);
             if (!is_user_bot(i)) server_print("[WEBHUD] HP|%d|%d", i, nh);
+        }
+    }
+}
+
+public task_zombie_lowhp_blink() {
+    if (!g_OutbreakDone || g_RoundEnded) return;
+    if (g_Mode != MODE_TERMINATOR && g_Mode != MODE_NANO_D) return;
+    new Float:now = get_gametime();
+    g_ZLowBlinkState = !g_ZLowBlinkState;
+
+    for (new i = 1; i <= 32; i++) {
+        if (!is_user_alive(i)) {
+            g_ZWasLowGlow[i] = false;
+            continue;
+        }
+        new role = pev(i, pev_iuser3);
+        if (role != ROLE_ZOMBIE && role != ROLE_TERMINATOR) {
+            g_ZWasLowGlow[i] = false;
+            continue;
+        }
+        if (now < g_SkillEndAt[i]) {
+            g_ZWasLowGlow[i] = false;
+            continue;
+        }
+        new maxHp = (g_ZMaxHp[i] > 0) ? g_ZMaxHp[i] : ((role == ROLE_TERMINATOR) ? get_xeno_hp() : get_zombie_evo_hp(g_ZLevel[i]));
+        new lowThresh = max(1000, (maxHp * 30) / 100);
+        if (lowThresh >= maxHp) lowThresh = maxHp / 2;
+        new curHp = get_user_health(i);
+        if (curHp > 0 && curHp <= lowThresh) {
+            g_ZWasLowGlow[i] = true;
+            if (g_ZLowBlinkState) {
+                set_user_rendering(i, kRenderFxGlowShell, 255, 15, 15, kRenderNormal, 32);
+            } else {
+                set_user_rendering(i, kRenderFxNone, 0, 0, 0, kRenderNormal, 0);
+            }
+        } else if (g_ZWasLowGlow[i]) {
+            g_ZWasLowGlow[i] = false;
+            set_user_rendering(i, kRenderFxGlowShell, role == ROLE_TERMINATOR ? 220 : 120, role == ROLE_TERMINATOR ? 35 : 180, 35, kRenderNormal, 14);
         }
     }
 }

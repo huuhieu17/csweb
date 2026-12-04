@@ -200,7 +200,7 @@ type CharacterItem = {
 
 type Catalog = {
     modes: { id: string; name: string; defaultMap?: string }[];
-    maps: { id: string; label: string; modes?: string[]; sizeMB: number; loadingImage?: string }[];
+    maps: { id: string; label: string; modes?: string[]; sizeMB: number; loadingImage?: string; overviewImage?: string }[];
     weapons: { main: WeaponItem[]; minor: WeaponItem[]; near: WeaponItem[]; throw: WeaponItem[] };
     allWeapons: WeaponItem[];
     characters: CharacterItem[];
@@ -424,6 +424,7 @@ $('btn-logout').addEventListener('click', () => {
     $('channel-browser').hidden = false;
     $('room-browser').hidden = true;
     $('room-wait').hidden = true;
+    setRoomSidebarMode(false);
     $('portal').hidden = true;
     $('auth-screen').hidden = false;
     syncMobileEnvironment();
@@ -442,6 +443,7 @@ async function enterPortal() {
     $('channel-browser').hidden = false;
     $('room-browser').hidden = true;
     $('room-wait').hidden = true;
+    setRoomSidebarMode(false);
 
     const [catRes, chRes, stRes] = await Promise.all([
         api<Catalog>('/api/catalog'),
@@ -578,6 +580,9 @@ function switchPortalTab(nav: string) {
     $('view-storage').hidden = activeNav !== 'storage';
     $('view-shop').hidden = activeNav !== 'shop';
     $('view-gacha').hidden = activeNav !== 'gacha';
+    if (activeNav === 'rooms' && !$('room-browser').hidden && token && user) {
+        void refreshRooms();
+    }
 }
 
 document.querySelectorAll<HTMLButtonElement>('[data-nav]').forEach((btn) => {
@@ -597,6 +602,7 @@ async function enterChannel(channelId: string) {
     $('create-room-box').hidden = true;
     $('channel-browser').hidden = true;
     $('room-wait').hidden = true;
+    setRoomSidebarMode(false);
     $('room-browser').hidden = false;
     renderChannels();
     await refreshRooms();
@@ -633,19 +639,59 @@ $('btn-back-channels').addEventListener('click', () => {
     currentRoom = null;
     $('create-room-box').hidden = true;
     $('room-wait').hidden = true;
+    setRoomSidebarMode(false);
     $('room-browser').hidden = true;
     $('channel-browser').hidden = false;
 });
 
+function setRoomSidebarMode(inRoom: boolean) {
+    $('sidebar-user-pane').hidden = inRoom;
+    $('sidebar-room-pane').hidden = !inRoom;
+}
+
+function updateRoomSidebarInfo(room: Room) {
+    const mapObj = catalog?.maps.find(m => m.id === room.map);
+    const ruleText = room.mode === 'td' ? ` · ${tdRuleLabel(room.tdRule)}` : '';
+    const isPlaying = room.state === 'playing';
+    const blCount = room.members.filter(m => m.team === 1).length + (room.botList || []).filter(b => b.team === 1).length;
+    const grCount = room.members.filter(m => m.team === 2).length + (room.botList || []).filter(b => b.team === 2).length;
+    const thumb = document.getElementById('sb-room-thumb') as HTMLImageElement | null;
+    if (thumb) {
+        thumb.hidden = false;
+        thumb.src = mapObj?.loadingImage || '/rez-ui/UI_Loading/default_tactical.png';
+    }
+    $('sb-room-badge').textContent = `PHÒNG #${room.num}`;
+    const stEl = $('sb-room-status');
+    stEl.textContent = isPlaying ? 'Đang bắn' : 'Đang chờ';
+    stEl.className = `sb-room-status ${isPlaying ? 'playing' : 'waiting'}`;
+    $('sb-room-name').textContent = room.name;
+    $('sb-room-host').textContent = room.host;
+    $('sb-room-mode').textContent = `${modeLabel(room.mode)}${ruleText}`;
+    $('sb-room-map').textContent = mapObj?.label || room.map;
+    $('sb-room-players').textContent = `${room.members.length} người · ${room.bots} Bot`;
+    $('sb-room-teams').textContent = `BL ${blCount} vs ${grCount} GR`;
+    $('sb-room-bag').textContent = `Balo ${user?.activeBag || 1}`;
+}
+
+let refreshingRooms = false;
+let lastRoomsRenderKey = '';
+
 async function refreshRooms() {
+    if (refreshingRooms) return;
+    refreshingRooms = true;
     try {
+        const requestedChannelId = activeChannelId;
         const [rRes, stRes] = await Promise.all([
-            api<{ rooms: Room[] }>(`/api/rooms?channel=${encodeURIComponent(activeChannelId)}`),
+            api<{ rooms: Room[] }>(`/api/rooms?channel=${encodeURIComponent(requestedChannelId)}`),
             api<Status>('/api/status'),
         ]);
         status = stRes;
         $('top-server-state').textContent = `Trực tuyến · ${stRes.webPlayers}/${stRes.maxPlayers} đang chơi`;
+        if (requestedChannelId !== activeChannelId) return;
         const tbody = $('room-list-body');
+        const nextKey = `${requestedChannelId}:${JSON.stringify(rRes.rooms)}`;
+        if (nextKey === lastRoomsRenderKey) return;
+        lastRoomsRenderKey = nextKey;
         if (!rRes.rooms.length) {
             tbody.innerHTML = '<tr><td colspan="7" style="color:#8ea0ba;text-align:center">Chưa có phòng nào trong kênh này — Hãy bấm "+ Tạo Phòng"</td></tr>';
             return;
@@ -664,11 +710,60 @@ async function refreshRooms() {
         document.querySelectorAll<HTMLButtonElement>('[data-join-room]').forEach((btn) => {
             btn.addEventListener('click', () => joinRoom(btn.dataset.joinRoom!));
         });
-    } catch { /* ignore */ }
+    } catch { /* ignore */ } finally {
+        refreshingRooms = false;
+    }
 }
 
-$('btn-open-create-room').addEventListener('click', () => { $('create-room-box').hidden = false; });
-$('btn-cancel-create').addEventListener('click', () => { $('create-room-box').hidden = true; });
+let roomListAutoRefreshStarted = false;
+function startRoomListAutoRefresh() {
+    if (roomListAutoRefreshStarted) return;
+    roomListAutoRefreshStarted = true;
+    window.setInterval(() => {
+        if (
+            !token || !user || document.hidden || launchingMatch
+            || $('portal').hidden || activeNav !== 'rooms'
+            || $('room-browser').hidden || !$('game').hidden
+        ) {
+            return;
+        }
+        void refreshRooms();
+    }, 5000);
+    document.addEventListener('visibilitychange', () => {
+        if (
+            !document.hidden && token && user && !launchingMatch
+            && !$('portal').hidden && activeNav === 'rooms'
+            && !$('room-browser').hidden && $('game').hidden
+        ) {
+            void refreshRooms();
+        }
+    });
+}
+startRoomListAutoRefresh();
+
+function openCreateRoomModal() {
+    const m = $<HTMLSelectElement>('cr-mode').value;
+    const crRuleWrap = document.getElementById('cr-td-rule-wrap');
+    if (crRuleWrap) crRuleWrap.hidden = m !== 'td';
+    $('create-room-box').hidden = false;
+    $<HTMLInputElement>('cr-name').focus();
+}
+
+function closeCreateRoomModal() {
+    $('create-room-box').hidden = true;
+}
+
+$('btn-open-create-room').addEventListener('click', openCreateRoomModal);
+$('btn-cancel-create').addEventListener('click', closeCreateRoomModal);
+document.getElementById('btn-close-create')?.addEventListener('click', closeCreateRoomModal);
+$('create-room-box').addEventListener('click', (e) => {
+    if (e.target === $('create-room-box')) closeCreateRoomModal();
+});
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('create-room-box').hidden) {
+        closeCreateRoomModal();
+    }
+});
 $('btn-confirm-create').addEventListener('click', async () => {
     try {
         const modeVal = $<HTMLSelectElement>('cr-mode').value;
@@ -681,7 +776,7 @@ $('btn-confirm-create').addEventListener('click', async () => {
             map: $<HTMLSelectElement>('cr-map').value,
             bots: botsRaw === '' ? 6 : Number(botsRaw),
         });
-        $('create-room-box').hidden = true;
+        closeCreateRoomModal();
         currentRoom = res.room;
         renderRoomWait();
     } catch (err) {
@@ -705,6 +800,7 @@ $('btn-leave-room').addEventListener('click', async () => {
     }
     currentRoom = null;
     $('room-wait').hidden = true;
+    setRoomSidebarMode(false);
     $('room-browser').hidden = false;
     await refreshRooms();
 });
@@ -713,6 +809,8 @@ function renderRoomWait() {
     if (!currentRoom) return;
     $('room-browser').hidden = true;
     $('room-wait').hidden = false;
+    setRoomSidebarMode(true);
+    updateRoomSidebarInfo(currentRoom);
     const isHost = Boolean(user && currentRoom.host === user.displayName);
     const isPlaying = currentRoom.state === 'playing';
     const myMember = currentRoom.members.find(m => m.username === user?.displayName);
@@ -724,7 +822,7 @@ function renderRoomWait() {
     const rwThumb = document.getElementById('rw-map-thumb') as HTMLImageElement | null;
     if (rwThumb) {
         rwThumb.hidden = false;
-        rwThumb.src = mapObj?.loadingImage || '/suic-ui/LOADING/START.png';
+        rwThumb.src = mapObj?.loadingImage || '/rez-ui/UI_Loading/default_tactical.png';
     }
     const rwMapName = document.getElementById('rw-map-name');
     if (rwMapName) rwMapName.textContent = mapObj?.label || currentRoom.map;
@@ -914,6 +1012,7 @@ function startRoomSyncLoop() {
             if (!stillIn) {
                 currentRoom = null;
                 $('room-wait').hidden = true;
+                setRoomSidebarMode(false);
                 $('room-browser').hidden = false;
                 showToast('Bạn đã bị trưởng phòng mời khỏi phòng!', 4500);
                 await refreshRooms();
@@ -929,6 +1028,7 @@ function startRoomSyncLoop() {
         } catch {
             currentRoom = null;
             $('room-wait').hidden = true;
+            setRoomSidebarMode(false);
             $('room-browser').hidden = false;
             await refreshRooms();
         }
@@ -965,6 +1065,7 @@ $<HTMLSelectElement>('rw-bag').addEventListener('change', async () => {
     const res = await api<{ user: UserProfile }>('/api/bag/active', { bagNum });
     user = res.user;
     renderProfile();
+    if (currentRoom) updateRoomSidebarInfo(currentRoom);
 });
 
 // ---- STORAGE & BAG 1-7 ----
@@ -1356,6 +1457,7 @@ async function launchGame(activeMap: string, team: number, bag: BagSlots, active
 
     const hud = new CrossFireHud(webid, x, {
         weapons: catalog?.allWeapons || [],
+        maps: catalog?.maps || [],
         bags: user?.bags || {},
         activeBag: user?.activeBag || 1,
         playerName: user?.displayName || 'Chiến Binh',

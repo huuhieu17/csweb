@@ -19,6 +19,17 @@ export function saveName(name: string) {
     try { localStorage.setItem(NAME_KEY, name); } catch { /* */ }
 }
 
+export function isSafariBrowser(): boolean {
+    const ua = navigator.userAgent || '';
+    return (/safari/i.test(ua) && !/chrome|chromium|crios|fxios|edgios|edg|opr|opera|android/i.test(ua))
+        || (/iPhone|iPad|iPod/i.test(ua) && /AppleWebKit/i.test(ua));
+}
+
+export function isStandalonePwa(): boolean {
+    const nav = navigator as Navigator & { standalone?: boolean };
+    return Boolean(nav.standalone || window.matchMedia?.('(display-mode: standalone)').matches);
+}
+
 export function isMobileDevice(): boolean {
     if (new URLSearchParams(window.location.search).get('mobile') === '1') return true;
     const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -33,8 +44,12 @@ export function defaultTouch(): boolean {
 
 export function syncMobileEnvironment(): boolean {
     const mobile = isMobileDevice();
+    const safari = isSafariBrowser();
+    const standalone = isStandalonePwa();
     const portrait = window.innerHeight > window.innerWidth;
     document.body.classList.toggle('cf-mobile', mobile);
+    document.body.classList.toggle('cf-safari', safari);
+    document.body.classList.toggle('cf-pwa', standalone);
     document.body.classList.toggle('cf-portrait', mobile && portrait);
     document.body.classList.toggle('cf-landscape', mobile && !portrait);
 
@@ -43,7 +58,7 @@ export function syncMobileEnvironment(): boolean {
 
     const fsBtn = document.getElementById('btn-mobile-fs');
     if (fsBtn) {
-        fsBtn.textContent = document.fullscreenElement ? '⛶ Đang Full' : '⛶ Toàn màn';
+        fsBtn.textContent = document.fullscreenElement ? '⛶ Đang Full' : (standalone ? '⛶ PWA Full' : '⛶ Toàn màn');
     }
 
     const orientBar = document.getElementById('mobile-orient-bar');
@@ -61,17 +76,25 @@ export async function forceMobileFullscreenAndLandscape(): Promise<{ fullscreen:
     const root = document.documentElement as HTMLElement & {
         webkitRequestFullscreen?: () => Promise<void> | void;
     };
-    let fullscreen = Boolean(document.fullscreenElement);
-    if (!fullscreen) {
+    const doc = document as Document & { webkitFullscreenElement?: Element | null };
+    let fullscreen = Boolean(document.fullscreenElement || doc.webkitFullscreenElement);
+    const canFs = Boolean(root.requestFullscreen || root.webkitRequestFullscreen);
+    if (!fullscreen && canFs) {
         try {
             if (root.requestFullscreen) {
                 await root.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions);
             } else if (root.webkitRequestFullscreen) {
                 await Promise.resolve(root.webkitRequestFullscreen());
             }
-            fullscreen = Boolean(document.fullscreenElement);
+            fullscreen = Boolean(document.fullscreenElement || doc.webkitFullscreenElement);
         } catch {
             fullscreen = false;
+        }
+    }
+    if (!fullscreen) {
+        try { window.scrollTo(0, 1); } catch { /* ignore */ }
+        if (isSafariBrowser() && !isStandalonePwa()) {
+            showToast("iPhone Safari không hỗ trợ API full màn hình trên tab web — bấm Chia sẻ (↑) → 'Thêm vào Màn hình chính' để chơi full 100%!", 5500);
         }
     }
     let landscape = window.innerWidth >= window.innerHeight;
@@ -85,6 +108,7 @@ export async function forceMobileFullscreenAndLandscape(): Promise<{ fullscreen:
         }
     }
     syncMobileEnvironment();
+    window.dispatchEvent(new Event('resize'));
     return { fullscreen, landscape };
 }
 
@@ -154,6 +178,7 @@ export function enterGame(canvas: HTMLCanvasElement) {
     canvas.focus();
     if (isMobileDevice()) {
         syncMobileEnvironment();
+        try { window.scrollTo(0, 1); } catch { /* ignore */ }
         window.dispatchEvent(new Event('cf-lock-pointer'));
     }
 }

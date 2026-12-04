@@ -169,34 +169,62 @@ export function loadCatalog(gamePathAbs) {
         if (!mapInfo.has(s.id)) mapInfo.set(s.id, s.props);
     }
 
-    const LOADING_MAP = {
-        '#cf_blacktown': 'BLACKTOWN_GR.png',
-        '#nanobar': 'BAR.png',
-        '#td_yunshuchuan-b': 'TRANSPORTOBO_GR.png',
-        '#ship2015': 'TRANSPORTOBO_BL.png',
-        '#cf_darkvillag': 'DarkVillage.png',
-        '#cf_satellite': 'MERIDA.png',
-        '#jjc': 'KCHN.png',
-        '#nanoresort': 'NANOFOOL.png',
-        '#zm_italy': 'NANOFOOL.png',
-        '#zmtambao': 'NANOFOOL.png',
-        '#td_jinzita': 'LOSTCITIES.png',
-        '#sh_jinzita': 'LOSTCITIES.png',
-        '#lein-jinzita': 'LOSTCITIES.png',
-        '#bp_gongdiansuo': 'HHD.png',
-        '#cf_victory': 'VNL.png',
-        '#cf_eagleye': 'HDC.png',
-        '#dethitranbohoang': 'KKT.png',
-        '#aquaria': 'XQD.png',
-        '#cf_ankara_x': 'TB.png',
-    };
-    const loadingDir = path.join(UI_CACHE_DIR, 'LOADING');
+    const rezLoadingDir = path.join(gamePathAbs, 'rez', 'UI', 'UI_Loading');
+    const LOADING_THEME = [
+        [/ship|yunshuchuan|gangkou|submarine|aquaria|thuycung|penqueen|td_kill/, 'cargo_port.png'],
+        [/dust|jinzita|eagleye|ankara|mirage|jjc/, 'desert_ruins.png'],
+        [/nano|zm|zb_|shenghua|sh_|lein|cave|tam|darkvillag|flooded|leitingshan|dethitran|gongdiansuo|xinnian/, 'zombie_biohazard.png'],
+        [/alaska|satellite|forest|toycastle|lego|blade/, 'arctic_arena.png'],
+    ];
     const resolveLoadingBg = (mapId) => {
         const key = String(mapId || '').toLowerCase();
-        const pick = LOADING_MAP[key];
-        if (pick && fs.existsSync(path.join(loadingDir, pick))) return `/suic-ui/LOADING/${pick}`;
-        if (fs.existsSync(path.join(loadingDir, 'START.png'))) return '/suic-ui/LOADING/START.png';
-        return '/gpdata/BG.png';
+        let file = 'default_tactical.png';
+        for (const [re, target] of LOADING_THEME) {
+            if (re.test(key)) {
+                file = target;
+                break;
+            }
+        }
+        if (fs.existsSync(path.join(rezLoadingDir, file))) return `/rez-ui/UI_Loading/${file}`;
+        if (fs.existsSync(path.join(rezLoadingDir, 'default_tactical.png'))) return '/rez-ui/UI_Loading/default_tactical.png';
+        return '/suic-ui/LOADING/START.png';
+    };
+
+    const overviewDir = path.join(UI_CACHE_DIR, 'OVERVIEW', 'MAP');
+    const overviewLookup = new Map();
+    if (fs.existsSync(overviewDir)) {
+        for (const f of fs.readdirSync(overviewDir)) {
+            if (f.toLowerCase().endsWith('.png')) {
+                overviewLookup.set(f.slice(0, -4).toLowerCase(), f);
+            }
+        }
+    }
+    const OVERVIEW_ALIAS = {
+        '#bp_gongdiansuo': 'bp-gongdiansuo',
+        '#td_kill': 'ship',
+        '#nanodust': 'nanodust',
+        '#forest': 'forest',
+        'thuycung': '#aquaria',
+        '#cf_toycastle': 'cf_toycastle',
+        '#cf_victory': 'cf_victory',
+        '#lein-jinzita': 'lein-jinzita',
+        '#td_jinzita': '#sh_jinzita',
+        '#zm_italy': '#italy',
+        '#nanoresort': 'nanoresort',
+        '#td_yunshuchuan-b': '#td_yunshuchuan',
+        '#ship2015': 'ship2015',
+        '#cf_ankara_x': 'cf_ankara_x',
+    };
+    const resolveOverview = (mapId) => {
+        const key = String(mapId || '').toLowerCase();
+        const bare = key.replace(/^#/, '');
+        const alias = OVERVIEW_ALIAS[key];
+        const candidates = [key, `#${bare}`, bare, alias, alias ? alias.replace(/^#/, '') : ''].filter(Boolean);
+        for (const c of candidates) {
+            const hit = overviewLookup.get(c);
+            if (hit) return `/suic-ui/OVERVIEW/MAP/${encodeURIComponent(hit)}`;
+        }
+        return '/suic-ui/OVERVIEW/OVERVIEW_BG.png';
     };
 
     const maps = fs.existsSync(mapsDir)
@@ -213,6 +241,7 @@ export function loadCatalog(gamePathAbs) {
                     modes: inferMapModes(id),
                     sky: info.sky || info.SkyMap || 'dust',
                     loadingImage: resolveLoadingBg(id),
+                    overviewImage: resolveOverview(id),
                     sizeMB: +(fs.statSync(path.join(mapsDir, f)).size / 1048576).toFixed(1),
                 };
             })
@@ -372,16 +401,34 @@ export function loadCatalog(gamePathAbs) {
             }
             const speed = Math.max(180, Math.min(270, Number(s.props.moveSpeed || 230)));
             const knockback = Math.max(0.05, Math.min(8.0, Number(s.props.knockback ?? (slot === 1 ? 1.0 : 0.3))));
-            const intervalRaw = Number((s.props.intervalTime || '0').split('|')[0]) || 0;
+            const intervalParts = (s.props.intervalTime || '0').split('|');
+            const intervalRaw = Number(intervalParts[0]) || 0;
+            const interval2Raw = Number(intervalParts[1]) || 0;
             const interval1 = intervalRaw >= 0.04 && intervalRaw <= 4.0 ? +intervalRaw.toFixed(4) : 0;
+            const interval2 = interval2Raw >= 0.04 && interval2Raw <= 4.0 ? +interval2Raw.toFixed(4) : 0;
+            const waitParts = (s.props.waitTime || '0').split('|');
+            const wait1Raw = Number(waitParts[0]) || 0;
+            const wait2Raw = Number(waitParts[1]) || 0;
+            const wait1 = wait1Raw >= 0.01 && wait1Raw <= 2.5 ? +wait1Raw.toFixed(4) : 0;
+            const wait2 = wait2Raw >= 0.01 && wait2Raw <= 2.5 ? +wait2Raw.toFixed(4) : 0;
             const reloadRaw = Number(s.props.reloadTime || 0) || 0;
             const reloadTime = reloadRaw >= 0.5 && reloadRaw <= 5.0 ? +reloadRaw.toFixed(3) : 0;
             const seqs = detectMdlSeqs(modelPath, slot);
             const sounds = resolveWeaponSounds(cat, s.props.soundDir, id);
             const specialType = (s.props.specialType === '1' && seqs.knifeSeq > 0) ? 1 : 0;
             const copyParts = (s.props.copyDamage || '1').split('|');
-            const knifeDmg = Math.max(70, Math.min(200, Number(copyParts[1]) || 95));
-            const knifeRange = Math.max(65, Math.min(125, Number(s.props.length || 85)));
+            const dmgParts = (s.props.damage || '0').split('|');
+            const lenParts = (s.props.length || (slot === 3 ? '65' : '85')).split('|');
+            const knifeDmg = slot === 3
+                ? Math.max(25, Math.min(500, Number(dmgParts[0]) || 65))
+                : Math.max(70, Math.min(200, Number(copyParts[1]) || 95));
+            const knifeDmg2 = slot === 3
+                ? Math.max(50, Math.min(1000, Number(dmgParts[1]) || 160))
+                : 0;
+            const knifeRange = Math.max(55, Math.min(125, Number(lenParts[0]) || (slot === 3 ? 65 : 85)));
+            const knifeRange2 = slot === 3
+                ? Math.max(55, Math.min(135, Number(lenParts[1]) || (knifeRange + 10)))
+                : knifeRange;
 
             return {
                 id,
@@ -399,6 +446,9 @@ export function loadCatalog(gamePathAbs) {
                 moveSpeed: speed,
                 knockback: +knockback.toFixed(2),
                 interval1,
+                interval2,
+                wait1,
+                wait2,
                 reloadTime,
                 fireSeq: seqs.fireSeq,
                 shootSnd: sounds.shootSnd,
@@ -409,7 +459,9 @@ export function loadCatalog(gamePathAbs) {
                 specialType,
                 knifeSeq: seqs.knifeSeq,
                 knifeDmg,
+                knifeDmg2,
                 knifeRange,
+                knifeRange2,
                 knifeSnd: sounds.knifeSnd,
                 gpPrice: !isHero && !isCapsule ? (slot === 1 ? 32000 : slot === 2 ? 14000 : 12000) : 0,
                 vcoinPrice: isHero || isCapsule ? (isCapsule ? 1200 : 880) : 0,
@@ -713,7 +765,7 @@ export function writeServerWeaponConfig(serverDir, catalog, priorityIds = [], ma
     for (const w of catalog.allWeapons) addId(w.id);
 
     const lines = picked.map(w =>
-        `${w.id}|${w.slot}|${w.copyWpn}|${w.modelPath}|${w.worldModelPath || ''}|${w.clip}|${w.reserve}|${w.dmgMult}|${w.moveSpeed}|${w.knockback ?? 1.0}|${w.interval1 || 0}|${w.reloadTime || 0}|${w.fireSeq ?? -1}|${w.shootSnd || ''}|${w.stabSnd || ''}|${w.hitSnd || ''}|${w.specialType ? 1 : 0}|${w.knifeSeq ?? -1}|${w.knifeDmg || 95}|${w.knifeRange || 85}|${w.knifeSnd || ''}|${w.swingSnd || ''}|${w.selectSnd || ''}|${w.name.replace(/\|/g, ' ')}`,
+        `${w.id}|${w.slot}|${w.copyWpn}|${w.modelPath}|${w.worldModelPath || ''}|${w.clip}|${w.reserve}|${w.dmgMult}|${w.moveSpeed}|${w.knockback ?? 1.0}|${w.interval1 || 0}|${w.reloadTime || 0}|${w.fireSeq ?? -1}|${w.shootSnd || ''}|${w.stabSnd || ''}|${w.hitSnd || ''}|${w.specialType ? 1 : 0}|${w.knifeSeq ?? -1}|${w.knifeDmg || 95}|${w.knifeRange || 85}|${w.knifeSnd || ''}|${w.swingSnd || ''}|${w.selectSnd || ''}|${w.interval2 || 0}|${w.wait1 || 0}|${w.wait2 || 0}|${w.knifeDmg2 || 0}|${w.knifeRange2 || 0}|${w.name.replace(/\|/g, ' ')}`,
     );
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, `${lines.join('\n')}\n`, 'utf8');

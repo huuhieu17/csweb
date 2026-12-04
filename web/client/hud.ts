@@ -64,6 +64,7 @@ type HudEvent =
     | { type: 'respawn'; seconds: number }
     | { type: 'chat'; sender: string; team: string; scope: 'all' | 'team'; text: string; ts?: number }
     | { type: 'matchend'; mode: string; winTeam: string; score1: number; score2: number; players: PlayerRow[]; reward: MatchReward | null }
+    | { type: 'radar'; x: number; y: number; yaw: number; items: { uid: number; alive: boolean; role: number; x: number; y: number; c4: boolean }[] }
     | { type: 'metahook'; uid: number; args: (string | number)[] };
 
 type CfSettings = {
@@ -119,10 +120,26 @@ const KILLFEED_ICON_MAP: Record<string, string> = {
     grenade: 'SHOT_WEAPON_HEGRENADE.png',
 };
 
+const uiAudioPool = new Map<string, HTMLAudioElement>();
+const uiAudioLastAt = new Map<string, number>();
+
 export function playUiSound(relPath: string, volume = 0.7) {
     try {
-        const audio = new Audio(`/suic-sound/${relPath}`);
+        const now = performance.now();
+        if (now - (uiAudioLastAt.get(relPath) || 0) < 65) return;
+        uiAudioLastAt.set(relPath, now);
+        let audio = uiAudioPool.get(relPath);
+        if (!audio) {
+            if (uiAudioPool.size > 36) {
+                const firstKey = uiAudioPool.keys().next().value;
+                if (firstKey) uiAudioPool.delete(firstKey);
+            }
+            audio = new Audio(`/suic-sound/${relPath}`);
+            audio.preload = 'auto';
+            uiAudioPool.set(relPath, audio);
+        }
         audio.volume = volume;
+        try { audio.currentTime = 0; } catch { /* ignore */ }
         audio.play().catch(() => undefined);
     } catch { /* ignore */ }
 }
@@ -159,6 +176,7 @@ export class CrossFireHud {
     private tabOpen = false;
     private drawerOpen = false;
     private weaponLookup = new Map<string, HudCatalogWeapon>();
+    private mapOverviewLookup = new Map<string, string>();
     private bags: Record<number, BagSlots> = {};
     private activeBag = 1;
     private previewBag = 1;
@@ -184,6 +202,7 @@ export class CrossFireHud {
         opts?: {
             onMapSwitch?: (map: string) => void;
             weapons?: HudCatalogWeapon[];
+            maps?: { id: string; overviewImage?: string }[];
             bags?: Record<number, BagSlots>;
             activeBag?: number;
             playerName?: string;
@@ -199,6 +218,9 @@ export class CrossFireHud {
         this.onMapSwitch = opts?.onMapSwitch;
         for (const w of opts?.weapons || []) {
             this.weaponLookup.set(w.id.toLowerCase(), w);
+        }
+        for (const m of opts?.maps || []) {
+            if (m.overviewImage) this.mapOverviewLookup.set(m.id.toLowerCase(), m.overviewImage);
         }
         this.bags = opts?.bags || {};
         this.activeBag = opts?.activeBag || 1;
@@ -359,6 +381,14 @@ export class CrossFireHud {
         document.getElementById('cf-esc-bag')?.addEventListener('click', () => {
             this.toggleEscMenu(false);
             this.toggleDrawer(true);
+        });
+        document.getElementById('cf-esc-respawn')?.addEventListener('click', () => {
+            this.toggleEscMenu(false);
+            const bag = this.bags[this.activeBag];
+            const cmds = ['-showscores', 'slot10', 'hud_draw 1', 'ck_force_join'];
+            if (bag) cmds.push(bagCommand(bag));
+            queueCommands(this.engine, cmds);
+            showToast('Đang đồng bộ lại đội và vào trận…');
         });
         document.getElementById('cf-esc-mobile-layout')?.addEventListener('click', () => {
             const menu = document.getElementById('cf-esc-menu');
@@ -741,6 +771,9 @@ export class CrossFireHud {
             case 'matchend':
                 this.onMatchEnd(ev);
                 break;
+            case 'radar':
+                this.onRadar(ev);
+                break;
             case 'metahook':
                 this.onMetaHook(ev.args);
                 break;
@@ -810,39 +843,32 @@ export class CrossFireHud {
             const isKnife = /knife|axe|shovel|blade|kukri/i.test(ev.weapon);
             const isGren = /grenade|hegren/i.test(ev.weapon);
             const isZ = this.currentMode === 'TERMINATOR' || this.currentMode === 'nano_d';
-            let badge = 'KILLMSG/SHOT_SKULL.png';
+            let badge = `MARK/badge_multi${Math.min(6, Math.max(1, this.roundKills))}.png`;
             let sound = 'CORE/UI_SPECIALKILL2.wav';
             let label = 'KILL';
 
-            if (isZ && isKnife) {
-                badge = 'KILLMSG/SHOT_KILLNANOBYKNIFE.png';
+            if (isKnife) {
+                const kTier = Math.min(3, Math.max(1, this.roundKills));
+                badge = `MARK/badge_knife_${kTier}.png`;
                 sound = this.roleMsg(`knifekill_${teamTag}.wav`);
-                label = 'CHÉM HẠ ZOMBIE!';
-            } else if (isZ && this.myRole === 3) {
-                badge = 'KILLMSG/SHOT_KILLNANOBYHUMANBOSS.png';
-                sound = this.roleMsg(`knifekill_${teamTag}.wav`);
-                label = 'HERO TIÊU DIỆT!';
-            } else if (isKnife) {
-                badge = 'KILLMSG/SHOT_SKULL.png';
-                sound = this.roleMsg(`knifekill_${teamTag}.wav`);
-                label = 'CẬN CHIẾN!';
+                label = isZ ? 'CHÉM HẠ ZOMBIE!' : 'CẬN CHIẾN!';
             } else if (isGren) {
-                badge = 'KILLMSG/SHOT_SKULL.png';
+                badge = 'MARK/badge_grenade.png';
                 sound = this.roleMsg(`Grenadekill_${teamTag}.wav`);
                 label = 'GRENADE KILL!';
             } else if (ev.headshot) {
-                badge = this.roundKills >= 2 ? 'KILLMSG/SHOT_GOLDHEAD.png' : 'KILLMSG/SHOT_HEAD.png';
+                badge = this.roundKills >= 2 ? 'MARK/badge_headshot_gold.png' : 'MARK/badge_headshot.png';
                 sound = this.roleMsg(`Headshot_${teamTag}.wav`);
                 label = this.roundKills >= 2 ? 'GOLD HEADSHOT!' : 'HEADSHOT!';
             } else if (isFirst) {
-                badge = 'KILLMSG/SHOT_FIRSTKILL.png';
+                badge = 'MARK/FIRSTKILL.png';
                 sound = this.roleMsg(`Headshot_${teamTag}.wav`).replace(`Headshot_${teamTag}.wav`, `MultiKill_2_${teamTag}.wav`);
                 label = 'CHIẾN CÔNG ĐẦU!';
             } else if (this.roundKills >= 2) {
                 const n = Math.min(6, this.roundKills);
                 const sndN = Math.min(8, this.roundKills);
                 const labels = ['', 'KILL', 'DOUBLE KILL!', 'TRIPLE KILL!', 'MULTI KILL!', 'ULTRA KILL!', 'FANTASTIC!', 'UNSTOPPABLE!'];
-                badge = this.roundKills > 6 ? 'KILLMSG/SHOT_MULTIKILLMAX.png' : `KILLMSG/SHOT_MULTIKILL${n}.png`;
+                badge = `MARK/badge_multi${n}.png`;
                 sound = this.roleMsg(`MultiKill_${sndN}_${teamTag}.wav`);
                 label = labels[Math.min(7, this.roundKills)] || 'UNSTOPPABLE!';
             }
@@ -883,7 +909,7 @@ export class CrossFireHud {
         if (!wrap || !img || !under) return;
 
         img.src = `/suic-ui/${relPng}`;
-        img.onerror = () => { img.src = '/suic-ui/KILLMSG/SHOT_SKULL.png'; };
+        img.onerror = () => { img.src = '/suic-ui/MARK/badge_multi1.png'; };
         if (lbl) {
             lbl.textContent = labelText || (hs ? 'HEADSHOT!' : knife ? 'CẬN CHIẾN!' : streak >= 2 ? `${streak} KILL STREAK` : 'KILL');
         }
@@ -1008,20 +1034,76 @@ export class CrossFireHud {
         const n2 = document.getElementById('cf-player-name');
         const bagNumEl = document.getElementById('cf-active-bag-num');
         const portraitEl = document.querySelector<HTMLImageElement>('.cf-portrait-bg');
+        const lineEl = document.querySelector<HTMLImageElement>('.cf-portrait-line');
         if (n1) n1.textContent = this.playerName;
         if (n2) n2.textContent = this.playerName;
         if (bagNumEl) bagNumEl.textContent = String(this.activeBag);
         if (portraitEl && this.characterPortrait) {
-            portraitEl.hidden = false;
-            portraitEl.src = this.characterPortrait;
+            const isLineOnly = this.characterPortrait.includes('HP_FLINE_');
+            if (isLineOnly) {
+                portraitEl.hidden = true;
+                if (lineEl) {
+                    lineEl.hidden = false;
+                    lineEl.src = this.characterPortrait;
+                }
+            } else {
+                portraitEl.hidden = false;
+                portraitEl.src = this.characterPortrait;
+                if (lineEl) {
+                    lineEl.hidden = false;
+                    lineEl.src = this.characterPortrait.replace('HP_FBG_', 'HP_FLINE_');
+                }
+            }
         }
     }
 
     private renderRadar() {
         const img = document.getElementById('cf-radar-map') as HTMLImageElement | null;
         if (!img) return;
-        img.src = '/suic-ui/OVERVIEW/OVERVIEW_BG.png';
+        const mapKey = this.currentMap.toLowerCase();
+        const url = this.mapOverviewLookup.get(mapKey) || '/suic-ui/OVERVIEW/OVERVIEW_BG.png';
+        img.onerror = () => { img.src = '/suic-ui/OVERVIEW/OVERVIEW_BG.png'; };
+        img.src = url;
         img.hidden = false;
+    }
+
+    private onRadar(ev: Extract<HudEvent, { type: 'radar' }>) {
+        const compass = document.getElementById('cf-radar-n');
+        const dots = document.getElementById('cf-radar-dots');
+        const yawR = (ev.yaw * Math.PI) / 180;
+        const sy = Math.sin(yawR);
+        const cy = Math.cos(yawR);
+
+        if (compass) {
+            const nx = 50 + sy * 42;
+            const ny = 50 - cy * 42;
+            compass.style.left = `${nx.toFixed(1)}%`;
+            compass.style.top = `${ny.toFixed(1)}%`;
+        }
+        if (!dots) return;
+
+        const rScale = 42 / 1400;
+        const teamCls = this.myTeam === 1 ? ' bl' : '';
+        const html: string[] = [];
+        for (const p of ev.items) {
+            const dx = p.x - ev.x;
+            const dy = p.y - ev.y;
+            const rx = (dx * sy - dy * cy) * rScale;
+            const ry = -(dx * cy + dy * sy) * rScale;
+            const dist = Math.hypot(rx, ry);
+            const clampR = dist > 42 ? 42 / dist : 1;
+            const px = 50 + rx * clampR;
+            const py = 50 + ry * clampR;
+            if (!p.alive) {
+                html.push(`<div class="cf-radar-dead" style="left:${px.toFixed(1)}%;top:${py.toFixed(1)}%">×</div>`);
+            } else if (p.c4) {
+                html.push(`<div class="cf-radar-c4" style="left:${px.toFixed(1)}%;top:${py.toFixed(1)}%"></div>`);
+            } else {
+                const zmCls = p.role === 1 ? ' zombie' : teamCls;
+                html.push(`<div class="cf-radar-ally${zmCls}" style="left:${px.toFixed(1)}%;top:${py.toFixed(1)}%"></div>`);
+            }
+        }
+        dots.innerHTML = html.join('');
     }
 
     private equipSelectedBag() {
@@ -1153,7 +1235,7 @@ export class CrossFireHud {
 
     private clearZSense() {
         const layer = document.getElementById('cf-sense-layer');
-        const dots = document.getElementById('cf-radar-dots');
+        const dots = document.getElementById('cf-radar-sense');
         if (layer) { layer.innerHTML = ''; layer.hidden = true; }
         if (dots) dots.innerHTML = '';
     }
@@ -1164,7 +1246,7 @@ export class CrossFireHud {
             return;
         }
         const layer = document.getElementById('cf-sense-layer');
-        const dots = document.getElementById('cf-radar-dots');
+        const dots = document.getElementById('cf-radar-sense');
         if (!layer || !dots) return;
         layer.hidden = false;
 

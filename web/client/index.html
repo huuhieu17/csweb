@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CF Steve">
     <meta name="theme-color" content="#0b0f17">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -67,7 +69,6 @@
             </form>
             <p class="auth-note">Tài khoản mới được tặng sẵn <strong>150.000 GP</strong> và <strong>5.000 Vcoin</strong> để mua súng &amp; quay báu vật.</p>
         </div>
-        <div class="auth-corner-brand">CF STEVE · ĐỘT KÍCH WEB</div>
     </main>
 
     <!-- 2. CROSSFIRE PORTAL SHELL -->
@@ -97,34 +98,58 @@
         <!-- VIEW: THÔNG TIN USER (TRÁI) & KÊNH -> PHÒNG (PHẢI) -->
         <div id="view-rooms" class="portal-body rooms-layout">
             <aside class="user-sidebar">
-                <div class="cf-panel user-info-card">
-                    <div class="panel-tab">THÔNG TIN</div>
-                    <div class="user-hero-row">
-                        <img id="p-rank-icon" class="p-rank-icon" src="/rez-ui/class/BigClass_1.PNG" alt="Quân hàm">
-                        <div class="p-identity">
-                            <strong id="p-name">Chiến Binh</strong>
-                            <span id="p-rank">Binh Nhì</span>
+                <div id="sidebar-user-pane" class="sidebar-pane">
+                    <div class="cf-panel user-info-card">
+                        <div class="panel-tab">THÔNG TIN</div>
+                        <div class="user-hero-row">
+                            <img id="p-rank-icon" class="p-rank-icon" src="/rez-ui/class/BigClass_1.PNG" alt="Quân hàm">
+                            <div class="p-identity">
+                                <strong id="p-name">Chiến Binh</strong>
+                                <span id="p-rank">Binh Nhì</span>
+                            </div>
+                        </div>
+                        <dl class="user-stats-table">
+                            <div><dt>Score / K.D</dt><dd id="p-kd">0K / 0D</dd></div>
+                            <div><dt>GP</dt><dd id="p-gp" class="val-gp">0</dd></div>
+                            <div><dt>Vcoin</dt><dd id="p-vcoin" class="val-vcoin">0</dd></div>
+                            <div><dt>Balo chính</dt><dd id="p-active-bag-label">Balo 1</dd></div>
+                            <div><dt>Nhân vật</dt><dd id="p-char-name">SWAT</dd></div>
+                        </dl>
+                        <div id="p-online-pill" class="online-reward-box" title="Online mỗi 3 phút +1,500 GP & +25 Vcoin, kèm thưởng mốc 5p/15p/30p/60p">
+                            <div class="orb-row"><span>ONLINE</span><strong id="p-online-time">00:00</strong></div>
+                            <div class="orb-row sub"><span>Quà tiếp theo</span><span id="p-online-next">03:00</span></div>
                         </div>
                     </div>
-                    <dl class="user-stats-table">
-                        <div><dt>Score / K.D</dt><dd id="p-kd">0K / 0D</dd></div>
-                        <div><dt>GP</dt><dd id="p-gp" class="val-gp">0</dd></div>
-                        <div><dt>Vcoin</dt><dd id="p-vcoin" class="val-vcoin">0</dd></div>
-                        <div><dt>Balo chính</dt><dd id="p-active-bag-label">Balo 1</dd></div>
-                        <div><dt>Nhân vật</dt><dd id="p-char-name">SWAT</dd></div>
-                    </dl>
-                    <div id="p-online-pill" class="online-reward-box" title="Online mỗi 3 phút +1,500 GP & +25 Vcoin, kèm thưởng mốc 5p/15p/30p/60p">
-                        <div class="orb-row"><span>ONLINE</span><strong id="p-online-time">00:00</strong></div>
-                        <div class="orb-row sub"><span>Quà tiếp theo</span><span id="p-online-next">03:00</span></div>
+
+                    <div class="cf-panel hot-news-card">
+                        <div class="panel-tab">HOT &amp; NEW</div>
+                        <ul class="hot-news-list">
+                            <li><strong>Zombie V4 — Kẻ Hủy Diệt</strong><span>Chọn kênh Tự Do để tạo phòng Zombie V4 hoặc Đấu Đội.</span></li>
+                            <li><strong>Quà Online Tích Lũy</strong><span>Cộng GP &amp; Vcoin tự động mỗi 3 phút trực tuyến.</span></li>
+                        </ul>
                     </div>
                 </div>
 
-                <div class="cf-panel hot-news-card">
-                    <div class="panel-tab">HOT &amp; NEW</div>
-                    <ul class="hot-news-list">
-                        <li><strong>Zombie V4 — Kẻ Hủy Diệt</strong><span>Chọn kênh Tự Do để tạo phòng Zombie V4 hoặc Đấu Đội.</span></li>
-                        <li><strong>Quà Online Tích Lũy</strong><span>Cộng GP &amp; Vcoin tự động mỗi 3 phút trực tuyến.</span></li>
-                    </ul>
+                <div id="sidebar-room-pane" class="sidebar-pane" hidden>
+                    <div class="cf-panel room-info-card">
+                        <div class="panel-tab">THÔNG TIN PHÒNG</div>
+                        <div class="sb-room-hero">
+                            <img id="sb-room-thumb" src="/rez-ui/UI_Loading/default_tactical.png" alt="" onerror="this.hidden=true">
+                            <div class="sb-room-overlay">
+                                <span id="sb-room-badge" class="sb-room-badge">PHÒNG #1</span>
+                                <span id="sb-room-status" class="sb-room-status waiting">Đang chờ</span>
+                            </div>
+                            <strong id="sb-room-name" class="sb-room-title">Phòng CF Steve</strong>
+                        </div>
+                        <dl class="user-stats-table">
+                            <div><dt>Trưởng phòng</dt><dd id="sb-room-host">-</dd></div>
+                            <div><dt>Chế độ</dt><dd id="sb-room-mode">-</dd></div>
+                            <div><dt>Bản đồ</dt><dd id="sb-room-map">-</dd></div>
+                            <div><dt>Sĩ số</dt><dd id="sb-room-players">0 người · 0 Bot</dd></div>
+                            <div><dt>Đội BL / GR</dt><dd id="sb-room-teams">0 vs 0</dd></div>
+                            <div><dt>Balo xuất trận</dt><dd id="sb-room-bag">Balo 1</dd></div>
+                        </dl>
+                    </div>
                 </div>
             </aside>
 
@@ -156,29 +181,6 @@
                         </div>
                         <div class="head-actions">
                             <button id="btn-open-create-room" type="button" class="btn-primary sm" aria-label="Tạo phòng">+ Tạo Phòng</button>
-                        </div>
-                    </div>
-
-                    <div id="create-room-box" class="create-room-panel" hidden>
-                        <h4>Tạo Phòng Đấu Mới</h4>
-                        <div class="grid-4">
-                            <label><span>Tên phòng</span><input id="cr-name" type="text" maxlength="40" value="Phòng CF Steve"></label>
-                            <label><span>Chế độ chơi</span><select id="cr-mode"></select></label>
-                            <label id="cr-td-rule-wrap"><span>Thể thức Đấu Đội</span>
-                                <select id="cr-td-rule">
-                                    <option value="kill_40" selected>40 Mạng (∞ TG)</option>
-                                    <option value="kill_80">80 Mạng (∞ TG)</option>
-                                    <option value="kill_120">120 Mạng (∞ TG)</option>
-                                    <option value="time_5">5 Phút (∞ Mạng)</option>
-                                    <option value="time_10">10 Phút (∞ Mạng)</option>
-                                </select>
-                            </label>
-                            <label><span>Bản đồ</span><select id="cr-map"></select></label>
-                            <label><span>Số Bot</span><input id="cr-bots" type="number" min="0" max="20" value="6"></label>
-                        </div>
-                        <div class="cr-actions">
-                            <button id="btn-confirm-create" type="button" class="btn-primary sm">Xác nhận tạo</button>
-                            <button id="btn-cancel-create" type="button" class="btn-ghost sm">Hủy</button>
                         </div>
                     </div>
 
@@ -441,11 +443,43 @@
                 </div>
             </div>
         </div>
+
+        <!-- CREATE ROOM POPUP MODAL -->
+        <div id="create-room-box" class="create-room-modal" role="dialog" aria-modal="true" aria-labelledby="cr-modal-title" hidden>
+            <div class="create-room-card">
+                <div class="cr-head">
+                    <div>
+                        <h3 id="cr-modal-title">TẠO PHÒNG ĐẤU MỚI</h3>
+                        <p class="cr-sub">Thiết lập chế độ, bản đồ và số lượng Bot cho phòng mới</p>
+                    </div>
+                    <button id="btn-close-create" type="button" class="btn-ghost sm" aria-label="Đóng">✕</button>
+                </div>
+                <div class="cr-grid">
+                    <label><span>Tên phòng</span><input id="cr-name" type="text" maxlength="40" value="Phòng CF Steve"></label>
+                    <label><span>Chế độ chơi</span><select id="cr-mode"></select></label>
+                    <label id="cr-td-rule-wrap"><span>Thể thức Đấu Đội</span>
+                        <select id="cr-td-rule">
+                            <option value="kill_40" selected>40 Mạng (∞ TG)</option>
+                            <option value="kill_80">80 Mạng (∞ TG)</option>
+                            <option value="kill_120">120 Mạng (∞ TG)</option>
+                            <option value="time_5">5 Phút (∞ Mạng)</option>
+                            <option value="time_10">10 Phút (∞ Mạng)</option>
+                        </select>
+                    </label>
+                    <label><span>Bản đồ</span><select id="cr-map"></select></label>
+                    <label><span>Số Bot</span><input id="cr-bots" type="number" min="0" max="20" value="6"></label>
+                </div>
+                <div class="cr-actions">
+                    <button id="btn-cancel-create" type="button" class="btn-ghost">Hủy</button>
+                    <button id="btn-confirm-create" type="button" class="btn-primary">Xác nhận tạo phòng</button>
+                </div>
+            </div>
+        </div>
     </section>
 
     <!-- 3. LOADING SCREEN -->
     <section id="loading" hidden>
-        <img id="loading-bg" src="/suic-ui/LOADING/START.png" alt="" hidden>
+        <img id="loading-bg" src="/rez-ui/UI_Loading/default_tactical.png" alt="" hidden>
         <div class="loading-vignette"></div>
         <div class="loading-top-info">
             <span class="loading-brand">CF STEVE</span>
@@ -473,8 +507,9 @@
                     <img id="cf-radar-map" src="/suic-ui/OVERVIEW/OVERVIEW_BG.png" alt="" onerror="this.hidden=true">
                     <div class="cf-radar-grid"></div>
                     <div id="cf-radar-dots" class="cf-radar-dots"></div>
+                    <div id="cf-radar-sense" class="cf-radar-dots"></div>
                     <div class="cf-radar-dot"></div>
-                    <span class="cf-radar-n">N</span>
+                    <span id="cf-radar-n" class="cf-radar-n">N</span>
                 </div>
                 <div class="cf-rank-badge">
                     <img src="/suic-ui/PLAYMAIN/ACE_MAIN.png" alt="" onerror="this.hidden=true">
@@ -555,7 +590,8 @@
             <!-- Bottom-Left Character Portrait + ACE + AC/HP -->
             <div class="cf-player-box">
                 <div class="cf-portrait">
-                    <img class="cf-portrait-bg" src="/suic-ui/PLAYMAIN/ICON/HP_FBG_NGOCTRINH.png" alt="" onerror="this.onerror=null;this.hidden=true;">
+                    <img class="cf-portrait-bg" src="/suic-ui/PLAYMAIN/ICON/HP_FBG_SWAT.png" alt="" onerror="this.onerror=null;this.hidden=true;">
+                    <img class="cf-portrait-line" src="/suic-ui/PLAYMAIN/ICON/HP_FLINE_SWAT.png" alt="" onerror="this.onerror=null;this.hidden=true;">
                     <span id="cf-player-name" class="cf-portrait-name">Chiến Binh</span>
                 </div>
                 <div class="cf-vitals">
@@ -771,6 +807,7 @@
             <div class="esc-foot">
                 <button id="cf-esc-resume" type="button" class="btn-cf-equip">Tiếp tục chiến đấu [Esc]</button>
                 <button id="cf-esc-bag" type="button" class="btn-cf-esc">Mở Balo [B]</button>
+                <button id="cf-esc-respawn" type="button" class="btn-cf-esc" title="Ép thoát chế độ theo dõi nếu vào trận bị kẹt Spectator">🔄 Vào lại trận (Fix Theo dõi)</button>
                 <button id="cf-esc-mobile-layout" type="button" class="btn-cf-esc">🎛 Tùy chỉnh nút</button>
                 <button id="cf-esc-leave" type="button" class="btn-cf-danger">Thoát ra sảnh</button>
             </div>

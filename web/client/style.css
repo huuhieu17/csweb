@@ -18,18 +18,7 @@ html, body {
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: linear-gradient(rgba(6, 9, 14, 0.38), rgba(6, 9, 14, 0.72)), url('/rez-ui/UI_Login/BG.PNG') center/cover no-repeat;
-}
-.auth-corner-brand {
-    position: fixed; right: 0; bottom: 0; z-index: 5;
-    width: 340px; height: 120px;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    background: linear-gradient(135deg, rgba(16, 20, 28, 0.99), rgba(8, 10, 15, 1));
-    border-top: 2px solid #ff8c2a;
-    border-left: 2px solid #ff8c2a;
-    border-top-left-radius: 6px;
-    color: #ffd369; font-weight: 900; font-size: 15px; letter-spacing: 1.6px;
-    box-shadow: -8px -8px 28px rgba(0, 0, 0, 0.9);
+    background: linear-gradient(rgba(6, 9, 14, 0.38), rgba(6, 9, 14, 0.72)), url('/rez-ui/UI_Login/BG.PNG?v=2') center/cover no-repeat;
 }
 
 .auth-card {
@@ -129,6 +118,7 @@ input:focus, select:focus { outline: none; border-color: #ffb338; }
     border-color: #ff7e47; color: #ffe1c7;
     box-shadow: inset 0 1px 0 rgba(255,190,130,0.45), 0 0 12px rgba(255, 110, 40, 0.35);
 }
+.nav-btn[data-nav="rooms"],
 .nav-btn[data-nav="storage"],
 .nav-btn[data-nav="shop"],
 .nav-btn[data-nav="gacha"] {
@@ -136,6 +126,9 @@ input:focus, select:focus { outline: none; border-color: #ffb338; }
     color: transparent; font-size: 0; background-color: transparent;
     background-size: 100% 100%; background-repeat: no-repeat;
 }
+.nav-btn[data-nav="rooms"] { background-image: url('/rez-ui/UI_GNB/RoomUp.PNG'); }
+.nav-btn[data-nav="rooms"]:hover { background-image: url('/rez-ui/UI_GNB/RoomFocus.PNG'); }
+.nav-btn[data-nav="rooms"].active { background-image: url('/rez-ui/UI_GNB/RoomClick.PNG'); filter: drop-shadow(0 0 8px rgba(255, 160, 60, 0.55)); }
 .nav-btn[data-nav="storage"] { background-image: url('/rez-ui/UI_GNB/Invenup.PNG'); }
 .nav-btn[data-nav="storage"]:hover { background-image: url('/rez-ui/UI_GNB/InvenFocus.PNG'); }
 .nav-btn[data-nav="storage"].active { background-image: url('/rez-ui/UI_GNB/InvenClick.PNG'); filter: drop-shadow(0 0 8px rgba(255, 160, 60, 0.55)); }
@@ -214,6 +207,67 @@ input:focus, select:focus { outline: none; border-color: #ffb338; }
 @media (max-width: 860px) { .rooms-layout { grid-template-columns: 1fr; } }
 
 .user-sidebar { display: flex; flex-direction: column; gap: 12px; }
+.sidebar-pane { display: flex; flex-direction: column; gap: 12px; }
+.sb-room-hero {
+    position: relative;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid #495a70;
+    background: #0d121a;
+    margin-bottom: 10px;
+}
+#sb-room-thumb {
+    display: block;
+    width: 100%;
+    height: 128px;
+    object-fit: cover;
+    filter: brightness(0.84);
+}
+.sb-room-overlay {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+.sb-room-badge,
+.sb-room-status {
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+.sb-room-badge {
+    background: rgba(12, 16, 24, 0.88);
+    border: 1px solid #ff9f38;
+    color: #ffd369;
+}
+.sb-room-status.waiting {
+    background: rgba(16, 46, 32, 0.9);
+    border: 1px solid #4ade80;
+    color: #86efac;
+}
+.sb-room-status.playing {
+    background: rgba(115, 36, 18, 0.92);
+    border: 1px solid #ff7e47;
+    color: #ffd5c8;
+}
+.sb-room-title {
+    display: block;
+    padding: 7px 10px;
+    font-size: 14px;
+    color: #ffffff;
+    background: linear-gradient(180deg, rgba(16, 22, 30, 0.92), rgba(10, 14, 20, 0.98));
+    border-top: 1px solid #354457;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .cf-panel {
     background: linear-gradient(180deg, rgba(20, 25, 32, 0.94), rgba(11, 14, 19, 0.97));
     border: 2px solid #495668;
@@ -343,18 +397,40 @@ input:focus, select:focus { outline: none; border-color: #ffb338; }
 .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap; }
 .section-head h2 { margin: 0; font-size: 16px; color: #eef3fb; }
 
-.create-room-panel {
-    padding: 14px; margin-bottom: 12px; border-radius: 3px;
-    background: linear-gradient(180deg, rgba(16, 20, 27, 0.97), rgba(10, 14, 19, 0.98));
-    border: 2px solid #966224;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 179, 56, 0.2);
+.create-room-modal {
+    position: fixed; inset: 0; z-index: 82;
+    background: rgba(5, 8, 14, 0.78); backdrop-filter: blur(5px);
+    display: grid; place-items: center; padding: 16px;
 }
-.create-room-panel input, .create-room-panel select, .rw-settings input, .rw-settings select {
+.create-room-modal[hidden] { display: none; }
+.create-room-card {
+    width: min(560px, 100%); max-height: 90dvh; overflow-y: auto;
+    background: linear-gradient(180deg, #171e2a, #0c1018);
+    border: 1.5px solid #c98e2b; border-radius: 8px; padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 179, 56, 0.2);
+    display: flex; flex-direction: column; gap: 14px;
+}
+.cr-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cr-head h3 { margin: 0 0 3px; font-size: 16px; font-weight: 900; color: #ffd166; letter-spacing: 0.4px; }
+.cr-sub { margin: 0; font-size: 12px; color: #9cb2cf; }
+.cr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cr-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #c7d6eb; }
+.cr-grid label span { font-weight: 700; color: #ffad47; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+.cr-grid label:first-child { grid-column: 1 / -1; }
+@media (max-width: 520px) {
+    .cr-grid { grid-template-columns: 1fr; }
+    .cr-grid label:first-child { grid-column: auto; }
+}
+.create-room-card input, .create-room-card select, .rw-settings input, .rw-settings select {
     height: 38px; padding: 6px 10px;
 }
-.create-room-panel h4 { margin: 0 0 10px; font-size: 13px; color: #ffb338; }
-.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.cr-actions { display: flex; gap: 8px; margin-top: 8px; }
+.cr-actions {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
 
 .room-table-wrap { overflow-x: auto; border: 1px solid #303a48; background: #0e1218; }
 .room-table { width: 100%; border-collapse: collapse; font-size: 13px; }

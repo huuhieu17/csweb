@@ -300,7 +300,7 @@ export class UserDatabase {
             return this.publicUser(u);
         }
         const allowedKeys = new Set([
-            'joystick', 'aim', 'fire', 'jump', 'crouch', 'reload', 'alt',
+            'joystick', 'aim', 'fire', 'fireLeft', 'jump', 'crouch', 'reload', 'alt',
             'weapons', 'bag', 'score', 'chat', 'settings',
         ]);
         const clamp = (n, min, max, fallback) => {

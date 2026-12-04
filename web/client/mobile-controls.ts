@@ -1,6 +1,7 @@
 export type MobileControlId =
     | 'joystick'
     | 'fire'
+    | 'fireLeft'
     | 'jump'
     | 'crouch'
     | 'reload'
@@ -24,7 +25,8 @@ export type MobileLayoutConfig = Record<MobileControlId, MobileControlItem>;
 export const MOBILE_CONTROL_META: Record<MobileControlId, { label: string; kind: 'joy' | 'btn' | 'weapons' }> = {
     joystick: { label: 'Cụm Di Chuyển', kind: 'joy' },
     crouch: { label: 'Ngồi (Crouch)', kind: 'btn' },
-    fire: { label: 'Nút Bắn', kind: 'btn' },
+    fire: { label: 'Nút Bắn Phải', kind: 'btn' },
+    fireLeft: { label: 'Nút Bắn Trái', kind: 'btn' },
     jump: { label: 'Nhảy', kind: 'btn' },
     reload: { label: 'Nạp Đạn', kind: 'btn' },
     alt: { label: 'Ngắm / Chém Phải', kind: 'btn' },
@@ -37,11 +39,12 @@ export const MOBILE_CONTROL_META: Record<MobileControlId, { label: string; kind:
 
 export const DEFAULT_MOBILE_LAYOUT: MobileLayoutConfig = {
     settings: { x: 1.5, y: 2.5, scale: 0.95, opacity: 0.92, visible: true },
-    chat: { x: 13.5, y: 2.5, scale: 0.92, opacity: 0.88, visible: true },
-    joystick: { x: 7, y: 45, scale: 1.0, opacity: 0.88, visible: true },
-    crouch: { x: 3, y: 77, scale: 1.0, opacity: 0.9, visible: true },
-    bag: { x: 61.5, y: 2.5, scale: 0.92, opacity: 0.88, visible: true },
-    score: { x: 53.5, y: 2.5, scale: 0.92, opacity: 0.88, visible: true },
+    score: { x: 1.5, y: 14.5, scale: 0.92, opacity: 0.88, visible: true },
+    bag: { x: 1.5, y: 23.5, scale: 0.92, opacity: 0.88, visible: true },
+    chat: { x: 1.5, y: 32.5, scale: 0.9, opacity: 0.88, visible: true },
+    joystick: { x: 7.5, y: 46, scale: 0.98, opacity: 0.88, visible: true },
+    fireLeft: { x: 22.5, y: 55, scale: 0.95, opacity: 0.9, visible: true },
+    crouch: { x: 2.5, y: 78, scale: 0.98, opacity: 0.9, visible: true },
     weapons: { x: 70, y: 2.5, scale: 1.0, opacity: 0.94, visible: true },
     jump: { x: 88, y: 34, scale: 1.0, opacity: 0.9, visible: true },
     fire: { x: 77, y: 52, scale: 1.15, opacity: 0.92, visible: true },
@@ -49,7 +52,7 @@ export const DEFAULT_MOBILE_LAYOUT: MobileLayoutConfig = {
     alt: { x: 88, y: 75, scale: 0.95, opacity: 0.9, visible: true },
 };
 
-const STORAGE_KEY = 'cfsteve:mobileLayout';
+const STORAGE_KEY = 'cfsteve:mobileLayout_v2';
 
 function cloneDefaults(): MobileLayoutConfig {
     const out = {} as MobileLayoutConfig;
@@ -62,11 +65,13 @@ function cloneDefaults(): MobileLayoutConfig {
 export function normalizeMobileLayout(raw?: Partial<Record<string, Partial<MobileControlItem>>> | null): MobileLayoutConfig {
     const base = cloneDefaults();
     if (!raw || typeof raw !== 'object') return base;
+    const hasV2 = Boolean(raw.fireLeft);
     const clamp = (n: unknown, min: number, max: number, fallback: number) => {
         const v = Number(n);
         return Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v * 100) / 100)) : fallback;
     };
     (Object.keys(base) as MobileControlId[]).forEach((k) => {
+        if (!hasV2 && (k === 'bag' || k === 'score' || k === 'chat' || k === 'fireLeft')) return;
         const src = raw[k];
         if (!src || typeof src !== 'object') return;
         base[k] = {
@@ -104,6 +109,8 @@ function controlVisualHtml(id: MobileControlId): string {
             return `<div class="cf-joy-ring"><div class="cf-joy-thumb"></div></div>`;
         case 'fire':
             return `<div class="cf-mob-circle big fire"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M21 8c0-2 3-5 3-5s3 3 3 5v9h-6V8zm-1 11h8v16h-8V19zm-1 18h10v4H19v-4z"/></svg></div>`;
+        case 'fireLeft':
+            return `<div class="cf-mob-circle fire-left"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M21 8c0-2 3-5 3-5s3 3 3 5v9h-6V8zm-1 11h8v16h-8V19zm-1 18h10v4H19v-4z"/></svg></div>`;
         case 'jump':
             return `<div class="cf-mob-circle"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="21" cy="7" r="3.2" fill="currentColor"/><path fill="currentColor" d="M13 15l5-4 6 3 4-3 2 2.4-5.5 4.2-3.5-1.5-2.5 4.5 4.5 5-1.6 6.4-2.8-.7 1.2-4.8-4.5-4.3-3.2 4.3-4.6-.5.5-2.8 3.6.3 3.4-5.2-4-1.8-.9-2.1z"/></svg></div>`;
         case 'crouch':
@@ -173,7 +180,12 @@ export class MobileControlsOverlay {
     private aimLastMoveAt = 0;
     private aimRemX = 0;
     private aimRemY = 0;
+    private aimPendingX = 0;
+    private aimPendingY = 0;
+    private aimRaf = 0;
     private fireTouchId: number | null = null;
+    private fireLeftTouchId: number | null = null;
+    private activeFireSources = new Set<'fire' | 'fireLeft'>();
 
     constructor(
         private exec: (cmd: string) => void,
@@ -238,7 +250,10 @@ export class MobileControlsOverlay {
         this.move = { f: false, b: false, l: false, r: false };
         this.joyTouchId = null;
         const thumb = this.root?.querySelector<HTMLElement>('.cf-joy-thumb');
-        if (thumb) thumb.style.transform = 'translate(0px, 0px)';
+        if (thumb) thumb.style.transform = 'translate3d(0px, 0px, 0)';
+        this.activeFireSources.clear();
+        this.fireTouchId = null;
+        this.fireLeftTouchId = null;
         this.exec('-attack');
         this.exec('-attack2');
         this.exec('-jump');
@@ -257,6 +272,12 @@ export class MobileControlsOverlay {
         this.aimMouseDown = false;
         this.aimRemX = 0;
         this.aimRemY = 0;
+        this.aimPendingX = 0;
+        this.aimPendingY = 0;
+        if (this.aimRaf) {
+            cancelAnimationFrame(this.aimRaf);
+            this.aimRaf = 0;
+        }
     }
 
     private emitLookDelta(mx: number, my: number) {
@@ -278,6 +299,20 @@ export class MobileControlsOverlay {
             } catch { /* ignore */ }
         }
         canvas.dispatchEvent(ev);
+    }
+
+    private queueLookDelta(mx: number, my: number) {
+        this.aimPendingX += mx;
+        this.aimPendingY += my;
+        if (this.aimRaf) return;
+        this.aimRaf = requestAnimationFrame(() => {
+            this.aimRaf = 0;
+            const px = this.aimPendingX;
+            const py = this.aimPendingY;
+            this.aimPendingX = 0;
+            this.aimPendingY = 0;
+            if (px !== 0 || py !== 0) this.emitLookDelta(px, py);
+        });
     }
 
     private startAim(clientX: number, clientY: number, source: 'bg' | 'fire' | 'mouse', touchId: number | null) {
@@ -321,7 +356,7 @@ export class MobileControlsOverlay {
         this.aimRemX -= mx;
         this.aimRemY -= my;
         if (mx !== 0 || my !== 0) {
-            this.emitLookDelta(mx, my);
+            this.queueLookDelta(mx, my);
         }
     }
 
@@ -388,7 +423,7 @@ export class MobileControlsOverlay {
         const cx = dx * clamped;
         const cy = dy * clamped;
         const thumb = this.root?.querySelector<HTMLElement>('.cf-joy-thumb');
-        if (thumb) thumb.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
+        if (thumb) thumb.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
 
         const nx = cx / maxR;
         const ny = cy / maxR;
@@ -509,18 +544,26 @@ export class MobileControlsOverlay {
             return;
         }
 
-        const cmdMap: Record<'fire' | 'jump' | 'reload' | 'alt', string> = {
+        const cmdMap: Record<'fire' | 'fireLeft' | 'jump' | 'reload' | 'alt', string> = {
             fire: 'attack',
+            fireLeft: 'attack',
             jump: 'jump',
             reload: 'reload',
             alt: 'attack2',
         };
         const cmd = cmdMap[id];
+        const isFireBtn = id === 'fire' || id === 'fireLeft';
         const down = (e: Event) => {
             e.preventDefault();
             e.stopPropagation();
             el.classList.add('is-pressed');
-            this.exec(`+${cmd}`);
+            if (isFireBtn) {
+                const wasEmpty = this.activeFireSources.size === 0;
+                this.activeFireSources.add(id);
+                if (wasEmpty) this.exec('+attack');
+            } else {
+                this.exec(`+${cmd}`);
+            }
             if (id === 'fire' && document.body.classList.contains('cf-mobile')) {
                 const te = e as TouchEvent;
                 const me = e as MouseEvent;
@@ -532,6 +575,11 @@ export class MobileControlsOverlay {
                     }
                 } else if (typeof me.clientX === 'number' && !te.changedTouches && !this.aimMouseDown && this.aimTouchId === null) {
                     this.startAim(me.clientX, me.clientY, 'mouse', null);
+                }
+            } else if (id === 'fireLeft') {
+                const te = e as TouchEvent;
+                if (te.changedTouches?.[0]) {
+                    this.fireLeftTouchId = te.changedTouches[0].identifier;
                 }
             }
         };
@@ -556,15 +604,34 @@ export class MobileControlsOverlay {
                     this.fireTouchId = null;
                     if (this.aimSource === 'fire' || this.aimSource === 'mouse') this.stopAim();
                 }
+            } else if (id === 'fireLeft') {
+                const te = e as TouchEvent;
+                if (te.changedTouches) {
+                    let released = false;
+                    for (let i = 0; i < te.changedTouches.length; i++) {
+                        if (te.changedTouches[i].identifier === this.fireLeftTouchId) {
+                            this.fireLeftTouchId = null;
+                            released = true;
+                        }
+                    }
+                    if (!released) return;
+                } else {
+                    this.fireLeftTouchId = null;
+                }
             }
             el.classList.remove('is-pressed');
-            this.exec(`-${cmd}`);
+            if (isFireBtn) {
+                this.activeFireSources.delete(id);
+                if (this.activeFireSources.size === 0) this.exec('-attack');
+            } else {
+                this.exec(`-${cmd}`);
+            }
         };
         el.addEventListener('touchstart', down, { passive: false });
         el.addEventListener('touchend', up);
         el.addEventListener('touchcancel', up);
         el.addEventListener('mousedown', down);
-        if (id === 'fire') {
+        if (isFireBtn) {
             window.addEventListener('mouseup', (e) => {
                 if (el.classList.contains('is-pressed')) up(e);
             });

@@ -12,6 +12,9 @@
 #define TASK_JOINCLASS 5100
 #define TASK_FORCESPAWN 5200
 #define TASK_JOINWATCH 5300
+#define TASK_GUN_MELEE 6100
+#define TASK_KNIFE_HIT 6200
+#define TASK_DROP_CLEAN 10000
 
 new g_Count = 0;
 new g_WpnId[MAX_CF_WEAPONS][40];
@@ -26,6 +29,9 @@ new Float:g_WpnDmg[MAX_CF_WEAPONS];
 new Float:g_WpnSpeed[MAX_CF_WEAPONS];
 new Float:g_WpnKb[MAX_CF_WEAPONS];
 new Float:g_WpnInterval[MAX_CF_WEAPONS];
+new Float:g_WpnInterval2[MAX_CF_WEAPONS];
+new Float:g_WpnWait1[MAX_CF_WEAPONS];
+new Float:g_WpnWait2[MAX_CF_WEAPONS];
 new Float:g_WpnReload[MAX_CF_WEAPONS];
 new g_WpnFireSeq[MAX_CF_WEAPONS];
 new g_WpnShootSnd[MAX_CF_WEAPONS][96];
@@ -34,10 +40,14 @@ new g_WpnHitSnd[MAX_CF_WEAPONS][96];
 new g_WpnSpecial[MAX_CF_WEAPONS];
 new g_WpnKnifeSeq[MAX_CF_WEAPONS];
 new Float:g_WpnKnifeDmg[MAX_CF_WEAPONS];
+new Float:g_WpnKnifeDmg2[MAX_CF_WEAPONS];
 new Float:g_WpnKnifeRange[MAX_CF_WEAPONS];
+new Float:g_WpnKnifeRange2[MAX_CF_WEAPONS];
 new g_WpnKnifeSnd[MAX_CF_WEAPONS][96];
 new g_WpnSwingSnd[MAX_CF_WEAPONS][96];
 new g_WpnSelectSnd[MAX_CF_WEAPONS][96];
+new g_WpnIsVip[MAX_CF_WEAPONS];
+new g_WpnReloadSpr[MAX_CF_WEAPONS]; // 0=none, 1=smoke.spr, 2=red.spr
 
 new g_RoleCount = 0;
 new g_RoleId[MAX_CF_ROLES][32];
@@ -54,7 +64,17 @@ new g_PreFireAmmo[33];
 new g_PlayerFireIdx[33];
 new Float:g_PlayerFireStamp[33];
 new Float:g_NextGunMelee[33];
+new g_GunMeleeAction[33];
+new g_GunMeleeEnt[33];
+new g_GunMeleeIdx[33];
 new g_LastKnifeHeavy[33];
+new Float:g_KnifeNextAtk[33];
+new g_KnifeSlashStep[33];
+new g_KnifeAction[33];
+new g_KnifePendingHeavy[33];
+new g_KnifePendingIdx[33];
+new g_KnifePendingEnt[33];
+new g_KnifePendingIsHero[33];
 new Float:g_NextGreArc[33];
 new g_GrePinAnim[33];
 new g_PendingReload[33];
@@ -66,6 +86,8 @@ new g_ShotDecals[5];
 new g_BloodSpraySpr = 0;
 new g_BloodDropSpr = 0;
 new g_TrailSpr = 0;
+new g_SmokeSpr = 0;
+new g_RedSmokeSpr = 0;
 new g_CvarTdm;
 new g_CvarRespawnDelay;
 
@@ -110,13 +132,14 @@ public plugin_precache() {
 
     new line[512], sSlot[8], sClip[12], sRes[12], sDmg[12], sSpd[12], sKb[12], sInt[12], sRel[12], sSeq[8];
     new sSpec[6], sKSeq[8], sKDmg[12], sKRng[12];
+    new sInt2[12], sW1[12], sW2[12], sKDmg2[12], sKRng2[12];
     while (!feof(fp) && g_Count < MAX_CF_WEAPONS) {
         fgets(fp, line, charsmax(line));
         trim(line);
         if (!line[0] || line[0] == ';' || line[0] == '/') continue;
 
         new i = g_Count;
-        // id|slot|copyWpn|modelPath|worldModelPath|clip|reserve|dmgMult|moveSpeed|knockback|interval1|reloadTime|fireSeq|shootSnd|stabSnd|hitSnd|specialType|knifeSeq|knifeDmg|knifeRange|knifeSnd|name
+        // id|slot|copyWpn|modelPath|worldModelPath|clip|reserve|dmgMult|moveSpeed|knockback|interval1|reloadTime|fireSeq|shootSnd|stabSnd|hitSnd|specialType|knifeSeq|knifeDmg|knifeRange|knifeSnd|swingSnd|selectSnd|interval2|wait1|wait2|knifeDmg2|knifeRange2|name
         new p = 0;
         if (!next_token_bar(line, p, g_WpnId[i], 39)) continue;
         if (!next_token_bar(line, p, sSlot, 7)) continue;
@@ -141,6 +164,11 @@ public plugin_precache() {
         if (!next_token_bar(line, p, g_WpnKnifeSnd[i], 95)) continue;
         if (!next_token_bar(line, p, g_WpnSwingSnd[i], 95)) continue;
         if (!next_token_bar(line, p, g_WpnSelectSnd[i], 95)) continue;
+        if (!next_token_bar(line, p, sInt2, 11)) continue;
+        if (!next_token_bar(line, p, sW1, 11)) continue;
+        if (!next_token_bar(line, p, sW2, 11)) continue;
+        if (!next_token_bar(line, p, sKDmg2, 11)) continue;
+        if (!next_token_bar(line, p, sKRng2, 11)) continue;
         copy(g_WpnName[i], 47, line[p]);
 
         g_WpnSlot[i] = str_to_num(sSlot);
@@ -152,14 +180,50 @@ public plugin_precache() {
         g_WpnKb[i] = str_to_float(sKb);
         if (g_WpnKb[i] <= 0.0) g_WpnKb[i] = 0.5;
         g_WpnInterval[i] = str_to_float(sInt);
+        g_WpnInterval2[i] = str_to_float(sInt2);
+        g_WpnWait1[i] = str_to_float(sW1);
+        g_WpnWait2[i] = str_to_float(sW2);
         g_WpnReload[i] = str_to_float(sRel);
         g_WpnFireSeq[i] = str_to_num(sSeq);
         g_WpnSpecial[i] = str_to_num(sSpec);
         g_WpnKnifeSeq[i] = str_to_num(sKSeq);
         g_WpnKnifeDmg[i] = str_to_float(sKDmg);
-        if (g_WpnKnifeDmg[i] < 60.0) g_WpnKnifeDmg[i] = 95.0;
+        if (g_WpnKnifeDmg[i] < 20.0) g_WpnKnifeDmg[i] = (g_WpnSlot[i] == 3) ? 65.0 : 95.0;
+        g_WpnKnifeDmg2[i] = str_to_float(sKDmg2);
+        if (g_WpnKnifeDmg2[i] < 40.0) g_WpnKnifeDmg2[i] = 160.0;
         g_WpnKnifeRange[i] = str_to_float(sKRng);
-        if (g_WpnKnifeRange[i] < 60.0) g_WpnKnifeRange[i] = 85.0;
+        if (g_WpnKnifeRange[i] < 50.0) g_WpnKnifeRange[i] = 70.0;
+        g_WpnKnifeRange2[i] = str_to_float(sKRng2);
+        if (g_WpnKnifeRange2[i] < 50.0) g_WpnKnifeRange2[i] = g_WpnKnifeRange[i] + 8.0;
+
+        g_WpnIsVip[i] = (
+            g_WpnSpecial[i] != 0
+            || containi(g_WpnId[i], "BORNBEAST") != -1
+            || containi(g_WpnId[i], "INFERNAL") != -1
+            || containi(g_WpnId[i], "DRAGON") != -1
+            || containi(g_WpnId[i], "BEAST") != -1
+            || containi(g_WpnId[i], "THOR") != -1
+            || containi(g_WpnId[i], "TRANS") != -1
+            || containi(g_WpnId[i], "SPACESHIP") != -1
+            || containi(g_WpnId[i], "PREDATOR") != -1
+            || containi(g_WpnId[i], "NOBLEGOLD") != -1
+            || containi(g_WpnId[i], "EL_DORADO") != -1
+            || containi(g_WpnId[i], "ROYAL") != -1
+            || containi(g_WpnId[i], "VIP") != -1
+        ) ? 1 : 0;
+
+        if (equali(g_WpnId[i], "M4A1_S_BORNBEAST") || containi(g_WpnId[i], "INFERNAL") != -1 || containi(g_WpnId[i], "DRAGON") != -1) {
+            g_WpnReloadSpr[i] = 2; // red.spr (NAI_Weapon_Sprites.INI [Sprite]RED)
+        } else if (
+            equali(g_WpnId[i], "M82A1-THOR") || equali(g_WpnId[i], "AN94_SPACESHIP")
+            || equali(g_WpnId[i], "M4A1_S_Transformers") || equali(g_WpnId[i], "USP-THOR")
+            || equali(g_WpnId[i], "AA12-TRANS") || equali(g_WpnId[i], "M4A1_S_PREDATOR")
+            || g_WpnIsVip[i]
+        ) {
+            g_WpnReloadSpr[i] = 1; // smoke.spr (NAI_Weapon_Sprites.INI [Sprite]SMOKE)
+        } else {
+            g_WpnReloadSpr[i] = 0;
+        }
 
         precache_model(g_WpnModel[i]);
         if (g_WpnWorld[i][0]) precache_model(g_WpnWorld[i]);
@@ -175,6 +239,8 @@ public plugin_precache() {
     g_BloodSpraySpr = precache_model("sprites/bloodspray.spr");
     g_BloodDropSpr = precache_model("sprites/blood.spr");
     g_TrailSpr = precache_model("sprites/laserbeam.spr");
+    if (file_exists("sprites/smoke.spr")) g_SmokeSpr = precache_model("sprites/smoke.spr");
+    if (file_exists("sprites/red.spr")) g_RedSmokeSpr = precache_model("sprites/red.spr");
     precache_sound(SND_ZOM_ATK);
     precache_sound(SND_ZOM_STAB);
     precache_sound(SND_ZOM_HIT);
@@ -195,6 +261,8 @@ public plugin_precache() {
     precache_sound(SND_GRE_THROW);
     precache_sound(SND_GRE_DROP);
     precache_sound(SND_GRE_BOOM);
+    precache_sound("weapons/knife_hit1.wav");
+    precache_sound("weapons/knife_hitwall1.wav");
     server_print("[CF STEVE] Loaded %d CrossFire weapons", g_Count);
     precache_roles();
 }
@@ -258,9 +326,7 @@ public plugin_init() {
         RegisterHam(Ham_Item_Deploy, g_CSWeapons[i], "on_item_deploy", 1);
         if (equal(g_CSWeapons[i], "weapon_knife")) {
             RegisterHam(Ham_Weapon_PrimaryAttack, "weapon_knife", "on_knife_primary_pre", 0);
-            RegisterHam(Ham_Weapon_PrimaryAttack, "weapon_knife", "on_knife_wall_post", 1);
             RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "on_knife_secondary_pre", 0);
-            RegisterHam(Ham_Weapon_SecondaryAttack, "weapon_knife", "on_knife_wall_post", 1);
         } else if (equal(g_CSWeapons[i], "weapon_hegrenade")
             || equal(g_CSWeapons[i], "weapon_flashbang")
             || equal(g_CSWeapons[i], "weapon_smokegrenade")) {
@@ -296,6 +362,7 @@ public plugin_init() {
 
     register_clcmd("ck_bag", "cmd_ck_bag");
     register_clcmd("ck_role", "cmd_ck_role");
+    register_clcmd("ck_force_join", "cmd_ck_force_join");
     register_clcmd("cf_slot", "cmd_cf_slot");
     register_clcmd("say /bag1", "cmd_bag_quick");
     register_clcmd("say /bag2", "cmd_bag_quick");
@@ -312,6 +379,16 @@ public client_connect(id) {
     g_PlayerFireIdx[id] = -1;
     g_PlayerFireStamp[id] = 0.0;
     g_NextGunMelee[id] = 0.0;
+    g_GunMeleeAction[id] = 0;
+    g_GunMeleeEnt[id] = 0;
+    g_GunMeleeIdx[id] = -1;
+    g_KnifeNextAtk[id] = 0.0;
+    g_KnifeSlashStep[id] = 0;
+    g_KnifeAction[id] = 0;
+    g_KnifePendingHeavy[id] = 0;
+    g_KnifePendingIdx[id] = -1;
+    g_KnifePendingEnt[id] = 0;
+    g_KnifePendingIsHero[id] = 0;
     g_PendingReload[id] = 0;
     g_PreReloadEnt[id] = 0;
     g_PreReloadWpnIdx[id] = -1;
@@ -334,7 +411,7 @@ public client_putinserver(id) {
         server_print("[JOINDBG] putinserver id=%d wantTeam=%d curTeam=%d menu=%d joinState=%d",
             id, get_wanted_team(id), _:cs_get_user_team(id), get_pdata_int(id, 205), get_pdata_int(id, 121));
         set_task(0.5, "task_send_jointeam", TASK_AUTOJOIN + id);
-        set_task(0.6, "task_join_watchdog", TASK_JOINWATCH + id, _, _, "a", 45);
+        set_task(0.6, "task_join_watchdog", TASK_JOINWATCH + id, _, _, "a", 120);
     }
 }
 
@@ -344,6 +421,7 @@ public client_disconnected(id) {
     remove_task(TASK_JOINCLASS + id);
     remove_task(TASK_FORCESPAWN + id);
     remove_task(TASK_JOINWATCH + id);
+    cancel_pending_melee(id);
     g_PlayerJoined[id] = 0;
     g_PendingReload[id] = 0;
     g_PlayerFireIdx[id] = -1;
@@ -406,10 +484,43 @@ stock get_wanted_team(id) {
 }
 
 stock force_clear_spectator_and_spawn(id) {
+    new wantTeam = get_wanted_team(id);
+    new CsTeams:curTeam = cs_get_user_team(id);
+    if (curTeam == CS_TEAM_UNASSIGNED || curTeam == CS_TEAM_SPECTATOR) {
+        cs_set_user_team(id, wantTeam == 1 ? CS_TEAM_T : CS_TEAM_CT);
+    }
+    if (get_pdata_int(id, 121) != 0) set_pdata_int(id, 121, 0);
+    if (get_pdata_int(id, 205) != 0) set_pdata_int(id, 205, 0);
+    client_cmd(id, "slot10");
     set_pev(id, pev_iuser1, 0);
     set_pev(id, pev_iuser2, 0);
     set_pev(id, pev_deadflag, DEAD_RESPAWNABLE);
     ExecuteHamB(Ham_CS_RoundRespawn, id);
+}
+
+public cmd_ck_force_join(id) {
+    if (!is_user_connected(id) || is_user_bot(id)) return PLUGIN_HANDLED;
+    new joinState = get_pdata_int(id, 121);
+    new menuState = get_pdata_int(id, 205);
+    new CsTeams:t = cs_get_user_team(id);
+    new iuser1 = pev(id, pev_iuser1);
+    new bool:isSpecOrStuck = (t == CS_TEAM_UNASSIGNED || t == CS_TEAM_SPECTATOR || joinState != 0 || menuState != 0 || iuser1 != 0);
+    new mode[24];
+    get_cvar_string("ck_mode", mode, charsmax(mode));
+    if (is_user_alive(id) && !isSpecOrStuck) {
+        client_cmd(id, "slot10");
+        return PLUGIN_HANDLED;
+    }
+    if (isSpecOrStuck || g_PlayerJoined[id] < 2 || equali(mode, "td")) {
+        remove_task(TASK_AUTOJOIN + id);
+        remove_task(TASK_JOINCLASS + id);
+        remove_task(TASK_FORCESPAWN + id);
+        force_clear_spectator_and_spawn(id);
+        server_print("[JOINDBG] manual force_join id=%d team=%d join=%d menu=%d iuser1=%d", id, _:t, joinState, menuState, iuser1);
+    } else {
+        client_print(id, print_center, "Vui long cho het hiep hien tai!");
+    }
+    return PLUGIN_HANDLED;
 }
 
 public task_send_jointeam(taskId) {
@@ -506,10 +617,12 @@ public task_join_watchdog(taskId) {
             engclient_cmd(id, "jointeam", wantTeam == 1 ? "1" : "2");
             remove_task(TASK_JOINCLASS + id);
             set_task(0.1, "task_send_joinclass", TASK_JOINCLASS + id);
+        } else {
+            force_clear_spectator_and_spawn(id);
         }
         return;
     }
-    if (t == CS_TEAM_T || t == CS_TEAM_CT) {
+    if (t == CS_TEAM_T || t == CS_TEAM_CT || t == CS_TEAM_UNASSIGNED || t == CS_TEAM_SPECTATOR) {
         force_clear_spectator_and_spawn(id);
     }
 }
@@ -664,12 +777,14 @@ public on_player_spawn(id) {
     if (!is_user_alive(id)) return HAM_IGNORED;
     if (!is_user_bot(id) && !g_TeamSynced[id]) {
         g_TeamSynced[id] = 1;
-        new wantTeam = get_wanted_team(id);
-        new CsTeams:wantCs = (wantTeam == 1) ? CS_TEAM_T : CS_TEAM_CT;
-        if (cs_get_user_team(id) != wantCs && get_pdata_int(id, 121) == 0) {
-            cs_set_user_team(id, wantCs);
-            ExecuteHamB(Ham_CS_RoundRespawn, id);
-            return HAM_IGNORED;
+        new mode[24];
+        get_cvar_string("ck_mode", mode, charsmax(mode));
+        if (!equali(mode, "TERMINATOR") && !equali(mode, "nano_d")) {
+            new wantTeam = get_wanted_team(id);
+            new CsTeams:wantCs = (wantTeam == 1) ? CS_TEAM_T : CS_TEAM_CT;
+            if (cs_get_user_team(id) != wantCs && get_pdata_int(id, 121) == 0) {
+                cs_set_user_team(id, wantCs);
+            }
         }
     }
     apply_player_role(id);
@@ -869,11 +984,40 @@ public on_set_model(ent, const model[]) {
     }
     if (idx < 0) idx = find_weapon_by_copy(shortName);
 
+    // Auto-remove dropped weaponboxes after 20 seconds (never remove C4 w_backpack)
+    if (isBox && !equali(shortName, "backpack")) {
+        new Float:dropStamp = get_gametime();
+        set_pev(ent, pev_fuser4, dropStamp);
+        new tData[1];
+        tData[0] = _:dropStamp;
+        remove_task(TASK_DROP_CLEAN + ent);
+        set_task(20.0, "task_remove_weaponbox", TASK_DROP_CLEAN + ent, tData, 1);
+    }
+
     if (idx >= 0 && g_WpnWorld[idx][0]) {
         engfunc(EngFunc_SetModel, ent, g_WpnWorld[idx]);
         return FMRES_SUPERCEDE;
     }
     return FMRES_IGNORED;
+}
+
+public task_remove_weaponbox(const data[], taskId) {
+    new ent = taskId - TASK_DROP_CLEAN;
+    if (ent <= 32 || !pev_valid(ent)) return;
+    static cls[24];
+    pev(ent, pev_classname, cls, charsmax(cls));
+    if (!equal(cls, "weaponbox")) return;
+    new Float:storedStamp = Float:pev(ent, pev_fuser4);
+    new Float:expectedStamp = Float:data[0];
+    if (storedStamp != expectedStamp) return;
+
+    new child = -1;
+    while ((child = engfunc(EngFunc_FindEntityByString, child, "classname", "")) > 0) {
+        if (pev_valid(child) && pev(child, pev_owner) == ent) {
+            engfunc(EngFunc_RemoveEntity, child);
+        }
+    }
+    engfunc(EngFunc_RemoveEntity, ent);
 }
 
 resolve_weapon_idx(ent, id) {
@@ -897,6 +1041,7 @@ public on_item_deploy(ent) {
     if (id < 1 || id > 32 || !is_user_alive(id)) return HAM_IGNORED;
 
     g_PendingReload[id] = 0;
+    cancel_pending_melee(id);
 
     new ov = pev(id, pev_iuser3);
     if (ov == 1 || ov == 2) {
@@ -985,12 +1130,12 @@ public on_gun_fire_post(ent) {
             message_end();
         }
         set_pev(id, pev_effects, pev(id, pev_effects) | EF_MUZZLEFLASH);
-        spawn_shot_effects(id);
+        spawn_shot_effects(id, idx);
     }
     return HAM_IGNORED;
 }
 
-trace_wall_hit(id, Float:maxDist, decalId, bool:withTracerAndFlash) {
+trace_wall_hit(id, Float:maxDist, decalId, bool:withTracerAndFlash, bool:isVip = false) {
     new Float:org[3], Float:vofs[3], Float:ang[3], Float:fwd[3], Float:start[3], Float:goal[3];
     pev(id, pev_origin, org);
     pev(id, pev_view_ofs, vofs);
@@ -1022,13 +1167,27 @@ trace_wall_hit(id, Float:maxDist, decalId, bool:withTracerAndFlash) {
         write_coord(iStart[0]);
         write_coord(iStart[1]);
         write_coord(iStart[2]);
-        write_byte(12);
+        write_byte(isVip ? 16 : 12);
         write_byte(255);
-        write_byte(195);
-        write_byte(95);
-        write_byte(1);
+        write_byte(isVip ? 140 : 195);
+        write_byte(isVip ? 45 : 95);
+        write_byte(isVip ? 2 : 1);
         write_byte(0);
         message_end();
+
+        if (isVip) {
+            new Float:right[3], iMuz[3];
+            global_get(glb_v_right, right);
+            iMuz[0] = floatround(start[0] + fwd[0] * 24.0 + right[0] * 4.0);
+            iMuz[1] = floatround(start[1] + fwd[1] * 24.0 + right[1] * 4.0);
+            iMuz[2] = floatround(start[2] + fwd[2] * 24.0 - 4.0);
+            message_begin(MSG_PVS, SVC_TEMPENTITY, iMuz);
+            write_byte(TE_SPARKS);
+            write_coord(iMuz[0]);
+            write_coord(iMuz[1]);
+            write_coord(iMuz[2]);
+            message_end();
+        }
 
         message_begin(MSG_PVS, SVC_TEMPENTITY, iStart);
         write_byte(TE_TRACER);
@@ -1064,31 +1223,105 @@ trace_wall_hit(id, Float:maxDist, decalId, bool:withTracerAndFlash) {
     }
 }
 
-spawn_shot_effects(id) {
+spawn_shot_effects(id, idx = -1) {
     new d = g_ShotDecals[random(5)];
-    trace_wall_hit(id, 4096.0, d, true);
+    new bool:isVip = (idx >= 0 && idx < g_Count && g_WpnIsVip[idx] != 0);
+    trace_wall_hit(id, 4096.0, d, true, isVip);
 }
 
-public on_knife_primary_pre(ent) {
-    if (!pev_valid(ent)) return HAM_IGNORED;
-    new id = get_pdata_cbase(ent, 41, 4);
-    if (id >= 1 && id <= 32) g_LastKnifeHeavy[id] = 0;
-    return HAM_IGNORED;
+cancel_pending_melee(id) {
+    remove_task(TASK_GUN_MELEE + id);
+    remove_task(TASK_KNIFE_HIT + id);
+    g_GunMeleeAction[id]++;
+    g_KnifeAction[id]++;
 }
 
-public on_knife_secondary_pre(ent) {
-    if (!pev_valid(ent)) return HAM_IGNORED;
-    new id = get_pdata_cbase(ent, 41, 4);
-    if (id >= 1 && id <= 32) g_LastKnifeHeavy[id] = 1;
-    return HAM_IGNORED;
-}
-
-public on_knife_wall_post(ent) {
+handle_knife_attack(ent, bool:isHeavy) {
     if (!pev_valid(ent)) return HAM_IGNORED;
     new id = get_pdata_cbase(ent, 41, 4);
     if (id < 1 || id > 32 || !is_user_alive(id)) return HAM_IGNORED;
-    trace_wall_hit(id, 78.0, g_ShotDecals[random(5)], false);
-    return HAM_IGNORED;
+
+    g_LastKnifeHeavy[id] = isHeavy ? 1 : 0;
+    new ov = pev(id, pev_iuser3);
+    if (ov == 1 || ov == 2 || is_user_bot(id)) {
+        return HAM_IGNORED;
+    }
+
+    new bool:isHero = (ov == 3);
+    new idx = -1;
+    if (!isHero) {
+        idx = resolve_weapon_idx(ent, id);
+        if (idx < 0 || idx >= g_Count) return HAM_IGNORED;
+    }
+
+    new Float:now = get_gametime();
+    if (now < g_KnifeNextAtk[id]) {
+        return HAM_SUPERCEDE;
+    }
+
+    new Float:waitDelay;
+    new Float:intervalDelay;
+    if (isHero) {
+        waitDelay = isHeavy ? 1.04 : 0.20;
+        intervalDelay = isHeavy ? 1.90 : 0.55;
+    } else {
+        waitDelay = isHeavy ? g_WpnWait2[idx] : g_WpnWait1[idx];
+        intervalDelay = isHeavy ? g_WpnInterval2[idx] : g_WpnInterval[idx];
+        if (waitDelay < 0.02) waitDelay = isHeavy ? 0.55 : 0.16;
+        if (intervalDelay < waitDelay + 0.05) intervalDelay = isHeavy ? 1.35 : 0.55;
+        if (intervalDelay < waitDelay + 0.05) intervalDelay = waitDelay + 0.05;
+    }
+
+    g_KnifeNextAtk[id] = now + intervalDelay;
+    set_pdata_float(ent, 46, intervalDelay, 4);
+    set_pdata_float(ent, 47, intervalDelay, 4);
+    set_pdata_float(ent, 48, intervalDelay + 0.5, 4);
+
+    new seq = isHeavy ? 4 : ((g_KnifeSlashStep[id]++ & 1) ? 2 : 1);
+    message_begin(MSG_ONE_UNRELIABLE, SVC_WEAPONANIM, _, id);
+    write_byte(seq);
+    write_byte(0);
+    message_end();
+
+    if (isHero) {
+        emit_sound(id, CHAN_WEAPON, isHeavy ? SND_HERO_STAB : SND_HERO_ATK, VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+    } else if (isHeavy && g_WpnSwingSnd[idx][0]) {
+        emit_sound(id, CHAN_WEAPON, g_WpnSwingSnd[idx], VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+    } else if (g_WpnShootSnd[idx][0]) {
+        emit_sound(id, CHAN_WEAPON, g_WpnShootSnd[idx], VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+    }
+
+    g_KnifeAction[id]++;
+    g_KnifePendingHeavy[id] = isHeavy ? 1 : 0;
+    g_KnifePendingIdx[id] = idx;
+    g_KnifePendingEnt[id] = ent;
+    g_KnifePendingIsHero[id] = isHero ? 1 : 0;
+
+    new tData[1];
+    tData[0] = g_KnifeAction[id];
+    remove_task(TASK_KNIFE_HIT + id);
+    set_task(waitDelay, "task_knife_hit_trace", TASK_KNIFE_HIT + id, tData, 1);
+    return HAM_SUPERCEDE;
+}
+
+public on_knife_primary_pre(ent) {
+    return handle_knife_attack(ent, false);
+}
+
+public on_knife_secondary_pre(ent) {
+    return handle_knife_attack(ent, true);
+}
+
+public task_knife_hit_trace(const data[], taskId) {
+    new id = taskId - TASK_KNIFE_HIT;
+    if (id < 1 || id > 32 || !is_user_alive(id)) return;
+    if (g_KnifeAction[id] != data[0]) return;
+    if (get_user_weapon(id) != CSW_KNIFE) return;
+    new ent = g_KnifePendingEnt[id];
+    if (!pev_valid(ent) || get_pdata_cbase(id, 373, 5) != ent) return;
+    new bool:isHero = (g_KnifePendingIsHero[id] == 1);
+    if (pev(id, pev_iuser3) != (isHero ? 3 : 0)) return;
+    perform_melee_hit_trace(id, ent, g_KnifePendingIdx[id], g_KnifePendingHeavy[id] == 1, isHero, false);
 }
 
 public on_grenade_primary_pre(ent) {
@@ -1178,6 +1411,7 @@ public on_grenade_postframe(ent) {
 
 bool:try_gun_melee(id, ent) {
     if (pev(id, pev_iuser3) >= 1) return false;
+    if (get_pdata_int(ent, 54, 4) == 1) return false;
     new idx = resolve_weapon_idx(ent, id);
     if (idx < 0 || idx >= g_Count || g_WpnSpecial[idx] != 1 || g_WpnKnifeSeq[idx] <= 0) {
         return false;
@@ -1186,10 +1420,14 @@ bool:try_gun_melee(id, ent) {
     new Float:now = get_gametime();
     if (now < g_NextGunMelee[id]) return true;
 
-    g_NextGunMelee[id] = now + 0.92;
-    set_pdata_float(ent, 46, 0.92, 4);
-    set_pdata_float(ent, 47, 0.92, 4);
-    set_pdata_float(ent, 48, 1.0, 4);
+    new Float:waitDelay = (g_WpnWait1[idx] >= 0.02) ? g_WpnWait1[idx] : 0.35;
+    new Float:cd = (g_WpnInterval2[idx] >= 0.15) ? g_WpnInterval2[idx] : 0.92;
+    if (cd < waitDelay + 0.05) cd = waitDelay + 0.05;
+
+    g_NextGunMelee[id] = now + cd;
+    set_pdata_float(ent, 46, cd, 4);
+    set_pdata_float(ent, 47, cd, 4);
+    set_pdata_float(ent, 48, cd + 0.1, 4);
 
     if (!is_user_bot(id)) {
         message_begin(MSG_ONE_UNRELIABLE, SVC_WEAPONANIM, _, id);
@@ -1202,8 +1440,25 @@ bool:try_gun_melee(id, ent) {
         emit_sound(id, CHAN_WEAPON, g_WpnKnifeSnd[idx], VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
     }
 
-    do_gun_melee_trace(id, ent, idx);
+    g_GunMeleeAction[id]++;
+    g_GunMeleeEnt[id] = ent;
+    g_GunMeleeIdx[id] = idx;
+    new tData[1];
+    tData[0] = g_GunMeleeAction[id];
+    remove_task(TASK_GUN_MELEE + id);
+    set_task(waitDelay, "task_gun_melee_hit", TASK_GUN_MELEE + id, tData, 1);
     return true;
+}
+
+public task_gun_melee_hit(const data[], taskId) {
+    new id = taskId - TASK_GUN_MELEE;
+    if (id < 1 || id > 32 || !is_user_alive(id)) return;
+    if (g_GunMeleeAction[id] != data[0]) return;
+    if (pev(id, pev_iuser3) >= 1) return;
+    new ent = g_GunMeleeEnt[id];
+    if (!pev_valid(ent) || get_pdata_cbase(id, 373, 5) != ent) return;
+    if (get_pdata_int(ent, 54, 4) == 1) return;
+    perform_melee_hit_trace(id, ent, g_GunMeleeIdx[id], true, false, true);
 }
 
 public on_gun_secondary_pre(ent) {
@@ -1213,7 +1468,7 @@ public on_gun_secondary_pre(ent) {
     return try_gun_melee(id, ent) ? HAM_SUPERCEDE : HAM_IGNORED;
 }
 
-do_gun_melee_trace(id, ent, idx) {
+perform_melee_hit_trace(id, ent, idx, bool:isHeavy, bool:isHero, bool:isGunMelee) {
     new Float:org[3], Float:vofs[3], Float:ang[3], Float:fwd[3], Float:start[3], Float:goal[3];
     pev(id, pev_origin, org);
     pev(id, pev_view_ofs, vofs);
@@ -1221,7 +1476,19 @@ do_gun_melee_trace(id, ent, idx) {
     engfunc(EngFunc_MakeVectors, ang);
     global_get(glb_v_forward, fwd);
 
-    new Float:range = (g_WpnKnifeRange[idx] >= 60.0) ? g_WpnKnifeRange[idx] : 90.0;
+    new Float:range;
+    if (isHero) {
+        range = isHeavy ? 100.0 : 90.0;
+    } else if (isGunMelee) {
+        range = (idx >= 0 && g_WpnKnifeRange[idx] >= 55.0) ? g_WpnKnifeRange[idx] : 90.0;
+    } else {
+        if (isHeavy) {
+            range = (idx >= 0 && g_WpnKnifeRange2[idx] >= 50.0) ? g_WpnKnifeRange2[idx] : 75.0;
+        } else {
+            range = (idx >= 0 && g_WpnKnifeRange[idx] >= 50.0) ? g_WpnKnifeRange[idx] : 65.0;
+        }
+    }
+
     for (new k = 0; k < 3; k++) {
         start[k] = org[k] + vofs[k];
         goal[k] = start[k] + fwd[k] * range;
@@ -1235,28 +1502,63 @@ do_gun_melee_trace(id, ent, idx) {
     new pHit = get_tr2(tr, TR_pHit);
     free_tr2(tr);
 
-    if (frac >= 1.0) return;
+    if (pHit < 1 || pHit > 32 || !is_user_alive(pHit) || cs_get_user_team(pHit) == cs_get_user_team(id)) {
+        new trH = create_tr2();
+        engfunc(EngFunc_TraceHull, start, goal, DONT_IGNORE_MONSTERS, HULL_HEAD, id, trH);
+        new Float:hFrac, Float:hPos[3];
+        get_tr2(trH, TR_flFraction, hFrac);
+        get_tr2(trH, TR_vecEndPos, hPos);
+        new hEnt = get_tr2(trH, TR_pHit);
+        free_tr2(trH);
+        if (hEnt >= 1 && hEnt <= 32 && is_user_alive(hEnt) && cs_get_user_team(hEnt) != cs_get_user_team(id)) {
+            pHit = hEnt;
+            frac = hFrac;
+            hitPos = hPos;
+        }
+    }
+
+    if (frac >= 1.0 && (pHit < 1 || pHit > 32)) return;
 
     if (pHit >= 1 && pHit <= 32 && is_user_alive(pHit)) {
         if (cs_get_user_team(pHit) != cs_get_user_team(id)) {
             new mode[24];
             get_cvar_string("ck_mode", mode, charsmax(mode));
             new bool:isZ = (equali(mode, "TERMINATOR") || equali(mode, "nano_d"));
-            new Float:dmg = (g_WpnKnifeDmg[idx] >= 40.0) ? g_WpnKnifeDmg[idx] : 95.0;
-            if (isZ) {
-                dmg *= 3.5;
+            new Float:dmg;
+            if (isHero) {
+                dmg = isHeavy ? 65.0 : 25.0;
+            } else if (isGunMelee) {
+                dmg = (idx >= 0 && g_WpnKnifeDmg[idx] >= 40.0) ? g_WpnKnifeDmg[idx] : 95.0;
+                if (isZ) dmg *= 3.5;
+            } else {
+                dmg = isHeavy
+                    ? ((idx >= 0 && g_WpnKnifeDmg2[idx] >= 40.0) ? g_WpnKnifeDmg2[idx] : 160.0)
+                    : ((idx >= 0 && g_WpnKnifeDmg[idx] >= 25.0) ? g_WpnKnifeDmg[idx] : 65.0);
+                if (isZ) dmg *= 2.8;
+            }
+
+            if (isZ && !isHero) {
                 new Float:vel[3];
                 pev(pHit, pev_velocity, vel);
-                vel[0] += fwd[0] * 300.0;
-                vel[1] += fwd[1] * 300.0;
-                vel[2] += 110.0;
+                new Float:push = isGunMelee ? 300.0 : (isHeavy ? 280.0 : 170.0);
+                vel[0] += fwd[0] * push;
+                vel[1] += fwd[1] * push;
+                vel[2] += isHeavy ? 110.0 : 65.0;
                 set_pev(pHit, pev_velocity, vel);
             }
+
             ExecuteHamB(Ham_TakeDamage, pHit, ent, id, dmg, DMG_SLASH | DMG_NEVERGIB);
-            if (g_WpnHitSnd[idx][0]) {
-                emit_sound(id, CHAN_WEAPON, g_WpnHitSnd[idx], VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
-            } else if (g_WpnStabSnd[idx][0]) {
+
+            if (isHero) {
+                emit_sound(id, CHAN_WEAPON, SND_HERO_HIT, VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+            } else if (!isGunMelee && isHeavy && idx >= 0 && g_WpnStabSnd[idx][0]) {
                 emit_sound(id, CHAN_WEAPON, g_WpnStabSnd[idx], VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+            } else if (idx >= 0 && g_WpnHitSnd[idx][0]) {
+                emit_sound(id, CHAN_WEAPON, g_WpnHitSnd[idx], VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+            } else if (idx >= 0 && g_WpnStabSnd[idx][0]) {
+                emit_sound(id, CHAN_WEAPON, g_WpnStabSnd[idx], VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+            } else {
+                emit_sound(id, CHAN_WEAPON, "weapons/knife_hit1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
             }
 
             if (g_BloodSpraySpr > 0 && g_BloodDropSpr > 0) {
@@ -1278,6 +1580,8 @@ do_gun_melee_trace(id, ent, idx) {
     }
 
     if ((pHit <= 0 || pHit > 32) && engfunc(EngFunc_PointContents, hitPos) != CONTENTS_SKY) {
+        emit_sound(id, CHAN_WEAPON, "weapons/knife_hitwall1.wav", VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
+
         new iHit[3];
         for (new k = 0; k < 3; k++) iHit[k] = floatround(hitPos[k]);
 
@@ -1450,6 +1754,27 @@ public on_gun_reload_post(ent) {
             set_pdata_float(id, 83, g_WpnReload[idx], 5);
             set_pdata_float(ent, 48, g_WpnReload[idx] + 0.1, 4);
         }
+        if (idx >= 0 && g_WpnReloadSpr[idx] > 0) {
+            new spr = (g_WpnReloadSpr[idx] == 2 && g_RedSmokeSpr > 0) ? g_RedSmokeSpr : g_SmokeSpr;
+            if (spr > 0) {
+                new Float:org[3], Float:vofs[3], Float:ang[3], Float:fwd[3], Float:right[3];
+                pev(id, pev_origin, org);
+                pev(id, pev_view_ofs, vofs);
+                pev(id, pev_v_angle, ang);
+                engfunc(EngFunc_MakeVectors, ang);
+                global_get(glb_v_forward, fwd);
+                global_get(glb_v_right, right);
+                message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, _, id);
+                write_byte(TE_SPRITE);
+                write_coord(floatround(org[0] + vofs[0] + fwd[0] * 24.0 + right[0] * 5.0));
+                write_coord(floatround(org[1] + vofs[1] + fwd[1] * 24.0 + right[1] * 5.0));
+                write_coord(floatround(org[2] + vofs[2] + fwd[2] * 24.0 - 5.0));
+                write_short(spr);
+                write_byte(3);
+                write_byte(195);
+                message_end();
+            }
+        }
     } else if (g_PoolBeforeReload[id] > 0) {
         new csWpn = cs_get_weapon_id(ent);
         new bp = cs_get_user_bpammo(id, csWpn);
@@ -1492,7 +1817,7 @@ public on_take_damage(victim, inflictor, attacker, Float:damage, damagebits) {
     }
     if (pev(attacker, pev_iuser3) >= 1) return HAM_IGNORED;
     new csWpn = get_user_weapon(attacker);
-    if (csWpn != CSW_KNIFE && (damagebits & DMG_SLASH)) return HAM_IGNORED;
+    if (damagebits & DMG_SLASH) return HAM_IGNORED;
     new slot = slot_from_cs_weapon(csWpn);
     if (slot >= 1 && slot <= 4) {
         new idx = g_PlayerBag[attacker][slot];
@@ -1516,6 +1841,26 @@ public on_take_damage_post(victim, inflictor, attacker, Float:damage, damagebits
         if (now >= g_NextHurtVoice[victim]) {
             g_NextHurtVoice[victim] = now + 0.85;
             server_print("[WEBHUD] ROLEVOICE|%d|hurt|%d", victim, floatround(damage));
+        }
+    }
+    if (attacker >= 1 && attacker <= 32 && victim >= 1 && victim <= 32 && attacker != victim && is_user_alive(attacker) && damage >= 8.0) {
+        new csWpn = get_user_weapon(attacker);
+        new slot = slot_from_cs_weapon(csWpn);
+        if (slot >= 1 && slot <= 4) {
+            new idx = g_PlayerBag[attacker][slot];
+            if (idx >= 0 && idx < g_Count && g_WpnIsVip[idx]) {
+                new Float:vOrg[3], iPos[3];
+                pev(victim, pev_origin, vOrg);
+                iPos[0] = floatround(vOrg[0]);
+                iPos[1] = floatround(vOrg[1]);
+                iPos[2] = floatround(vOrg[2] + 16.0);
+                message_begin(MSG_PVS, SVC_TEMPENTITY, iPos);
+                write_byte(TE_SPARKS);
+                write_coord(iPos[0]);
+                write_coord(iPos[1]);
+                write_coord(iPos[2]);
+                message_end();
+            }
         }
     }
     return HAM_IGNORED;
@@ -1567,6 +1912,9 @@ public grenade_throw(id, greindex, wId) {
 }
 
 public on_player_killed(victim, attacker, shouldgib) {
+    if (victim >= 1 && victim <= 32) {
+        cancel_pending_melee(victim);
+    }
     if (victim >= 1 && victim <= 32 && !is_user_bot(victim)) {
         server_print("[WEBHUD] ROLEVOICE|%d|death|0", victim);
     }

@@ -183,6 +183,18 @@ export class HudRelay {
             return;
         }
 
+        if (tag === 'RADAR') {
+            const uid = Number(parts[1]);
+            const [x = 0, y = 0, yaw = 0] = (parts[2] || '').split(',').map(Number);
+            const rawItems = (parts[3] || '').trim();
+            const items = rawItems ? rawItems.split(';').filter(Boolean).map((entry) => {
+                const [pUid, alive, role, px, py, c4] = entry.split(':').map(Number);
+                return { uid: pUid, alive: Boolean(alive), role: role || 0, x: px || 0, y: py || 0, c4: Boolean(c4) };
+            }) : [];
+            this.sendToUid(uid, { type: 'radar', x, y, yaw, items });
+            return;
+        }
+
         if (tag === 'WPN') {
             const uid = Number(parts[1]);
             const id = Number(parts[2] || 0);

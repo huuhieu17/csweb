@@ -1,0 +1,22 @@
+2026-12-05 00:54:19 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 01:24:36 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 01:24:58 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 01:27:21 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 01:27:22 (ERROR): Unable to open Graph file for reading (filename: 'addons\yapb\data\graph\#shenghuagangkou.graph').
+2026-12-05 01:27:36 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.vis').
+2026-12-05 01:27:36 (ERROR): Unable to open Pathmatrix file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.pmx').
+2026-12-05 01:27:38 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.prc').
+2026-12-05 01:27:44 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 01:27:44 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.vis').
+2026-12-05 01:27:45 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.prc').
+2026-12-05 01:36:03 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 01:36:04 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.vis').
+2026-12-05 01:36:04 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.prc').
+2026-12-05 01:36:24 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 01:36:24 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.vis').
+2026-12-05 01:36:24 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.prc').
+2026-12-05 01:39:10 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 01:39:11 (ERROR): Unable to open Vistable file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.vis').
+2026-12-05 01:39:11 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.prc').
+2026-12-05 01:55:09 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 02:09:52 (ERROR): https ca bundle is missing, tls connections will be unverified

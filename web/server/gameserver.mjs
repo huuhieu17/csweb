@@ -81,6 +81,7 @@ export class GameServer extends EventEmitter {
             'mp_respawn_immunity_effects 1',
             'mp_respawn_immunity_force_unset 1',
             'mp_forcerespawn 0',
+            'mp_item_staytime 20',
             `ckoggy_tdm ${isTd ? 1 : 0}`,
             'ckoggy_respawn_delay 3.5',
             'mp_friendlyfire 0',

@@ -1,5 +1,5 @@
-const APP_CACHE = 'cf-steve-app-v1';
-const MEDIA_CACHE = 'cf-steve-media-v1';
+const APP_CACHE = 'cf-steve-app-v2';
+const MEDIA_CACHE = 'cf-steve-media-v2';
 const CORE_SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -6,7 +6,8 @@ import https from 'node:https';
 import path from 'node:path';
 import readline from 'node:readline';
 import { WebSocketServer } from 'ws';
-import { loadConfig, ROOT, WEB_DIR } from '../scripts/lib/config.mjs';
+import { loadConfig, ROOT, WEB_DIR, UI_CACHE_DIR } from '../scripts/lib/config.mjs';
+import { ensureExtraUiAssets } from '../scripts/convert-assets.mjs';
 import { RtcBridge } from './rtc.mjs';
 import { RoomServerPool } from './room-pool.mjs';
 import { loadCatalog } from './catalog.mjs';
@@ -59,6 +60,7 @@ function lanAddresses() {
     return out;
 }
 
+ensureExtraUiAssets(cfg.gamePathAbs, UI_CACHE_DIR);
 const catalog = loadCatalog(cfg.gamePathAbs);
 const db = new UserDatabase(catalog);
 await db.initMongo(cfg);

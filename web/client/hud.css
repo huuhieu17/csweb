@@ -78,13 +78,14 @@ body.cf-modal-open #cf-hud a { cursor: pointer !important; }
 }
 .cf-radar-n {
     position: absolute;
-    top: 4px;
+    top: 8%;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%);
     font-size: 10px;
     font-weight: 800;
     color: #dfe8f3;
     text-shadow: 0 1px 2px #000;
+    pointer-events: none;
 }
 .cf-rank-badge {
     display: flex;
@@ -338,6 +339,49 @@ body.cf-modal-open #cf-hud a { cursor: pointer !important; }
 }
 
 .cf-radar-dots { position: absolute; inset: 0; pointer-events: none; }
+.cf-radar-ally,
+.cf-radar-dead,
+.cf-radar-c4 {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.cf-radar-ally {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3ee6ff;
+    border: 1px solid #062533;
+    box-shadow: 0 0 5px rgba(62, 230, 255, 0.9);
+}
+.cf-radar-ally.bl {
+    background: #ffb142;
+    border-color: #3a2000;
+    box-shadow: 0 0 5px rgba(255, 177, 66, 0.9);
+}
+.cf-radar-ally.zombie {
+    background: #ff6b81;
+    border-color: #3b0812;
+    box-shadow: 0 0 5px rgba(255, 107, 129, 0.9);
+}
+.cf-radar-dead {
+    width: 8px;
+    height: 8px;
+    color: #cbd5e1;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 8px;
+    text-align: center;
+    text-shadow: 0 1px 2px #000;
+}
+.cf-radar-c4 {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: #ff3f34;
+    border: 1px solid #ffd32a;
+    box-shadow: 0 0 6px #ff3f34;
+}
 .cf-radar-enemy {
     position: absolute;
     width: 6px;
@@ -348,6 +392,7 @@ body.cf-modal-open #cf-hud a { cursor: pointer !important; }
     box-shadow: 0 0 5px #ff4757;
 }
 .cf-radar-enemy.hero { background: #54a0ff; box-shadow: 0 0 6px #54a0ff; }
+.cf-radar-n { transform: translate(-50%, -50%); }
 .cf-timer-box {
     width: 100%;
     text-align: center;
@@ -547,33 +592,49 @@ body.cf-modal-open #cf-hud a { cursor: pointer !important; }
 }
 .cf-portrait {
     position: relative;
-    width: 68px;
-    height: 82px;
-    background: linear-gradient(180deg, rgba(24, 30, 40, 0.85), rgba(10, 14, 20, 0.92));
-    border: 1px solid rgba(150, 175, 205, 0.45);
-    overflow: hidden;
+    width: 82px;
+    height: 86px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: flex-end;
+    pointer-events: none;
+}
+.cf-portrait-bg,
+.cf-portrait-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    width: 100%;
+    height: calc(100% - 10px);
+    object-fit: contain;
+    pointer-events: none;
 }
 .cf-portrait-bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.92;
+    opacity: 0.9;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+}
+.cf-portrait-line {
+    z-index: 1;
+    opacity: 0.96;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.9));
 }
 .cf-portrait-name {
     position: relative;
     z-index: 2;
     width: 100%;
     text-align: center;
-    padding: 2px 3px;
-    background: rgba(0, 0, 0, 0.78);
-    color: #e6eef8;
+    padding: 0 2px;
+    background: transparent;
+    color: #eef5ff;
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 800;
+    text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.95);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

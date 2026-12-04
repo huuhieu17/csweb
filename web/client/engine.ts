@@ -1,4 +1,5 @@
 import type { Xash3D, Xash3DOptions } from 'xash3d-fwgs';
+import { isMobileDevice, isSafariBrowser } from './ui';
 import xashURL from 'xash3d-fwgs/xash.wasm?url';
 import webgl2URL from 'xash3d-fwgs/libref_webgl2.wasm?url';
 import filesystemURL from 'xash3d-fwgs/filesystem_stdio.wasm?url';
@@ -413,18 +414,46 @@ function writeRenderConfig(fs: FS) {
     try {
         cfg = fs.readFile('/rodir/cstrike/opengl.cfg', { encoding: 'utf8' }) as string;
     } catch { /* ignore */ }
+    const lowOverhead = isMobileDevice() || isSafariBrowser();
     fs.mkdirTree('/rodir/cstrike', 0o777);
     fs.writeFile('/rodir/cstrike/opengl.cfg', `${cfg}
 gl_check_errors "0"
 gl_vbo "1"
+gl_finish "0"
 gamma "3.2"
 brightness "3.5"
 texgamma "1.7"
 lightgamma "1.6"
 r_lighting_ambient "0.28"
 gl_overbright "1"
-r_dynamic "1"
+r_dynamic "${lowOverhead ? '0' : '1'}"
+gl_shadows "0"
+cl_shadows "0"
+r_detailtextures "0"
+gl_round_down "${lowOverhead ? '1' : '0'}"
+r_decals "${lowOverhead ? '32' : '128'}"
+mp_decals "${lowOverhead ? '32' : '128'}"
+fps_max "${lowOverhead ? '60' : '120'}"
 `);
+}
+
+function patchSafariWebGlContext(canvas: HTMLCanvasElement) {
+    const tagged = canvas as HTMLCanvasElement & { __cfGlPatched?: boolean };
+    if (tagged.__cfGlPatched) return;
+    tagged.__cfGlPatched = true;
+    const origGetContext = canvas.getContext.bind(canvas);
+    canvas.getContext = ((type: string, attrs?: Record<string, unknown>) => {
+        if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') {
+            return origGetContext(type, {
+                ...(attrs || {}),
+                antialias: false,
+                powerPreference: 'high-performance',
+                desynchronized: true,
+                preserveDrawingBuffer: false,
+            } as WebGLContextAttributes);
+        }
+        return origGetContext(type, attrs);
+    }) as typeof canvas.getContext;
 }
 
 export async function startEngine(x: Xash3D, timeoutMs = 120000) {
@@ -432,8 +461,13 @@ export async function startEngine(x: Xash3D, timeoutMs = 120000) {
     writeRenderConfig(x.em!.FS);
     const canvas = x.opts.canvas;
     if (canvas) {
-        canvas.width = canvas.clientWidth || window.innerWidth || 1280;
-        canvas.height = canvas.clientHeight || window.innerHeight || 720;
+        const lowOverhead = isMobileDevice() || isSafariBrowser();
+        if (lowOverhead) patchSafariWebGlContext(canvas);
+        const cssW = canvas.clientWidth || window.innerWidth || 1280;
+        const cssH = canvas.clientHeight || window.innerHeight || 720;
+        const scale = lowOverhead && cssW > 900 ? Math.min(1, 900 / cssW) : 1;
+        canvas.width = Math.max(480, Math.round(cssW * scale));
+        canvas.height = Math.max(270, Math.round(cssH * scale));
     }
     x.main();
     const mod = x.em!.Module as { calledRun?: boolean };
@@ -525,8 +559,8 @@ export function playerCommands({
         `password ${quoteCvar(password)}`,
         'hud_fastswitch 1',
         'hud_deathnotice_time "0"',
-        'cl_weapon_wallpuff "0"',
-        'cl_gunsmoke "0"',
+        'cl_weapon_wallpuff "1"',
+        'cl_gunsmoke "1"',
         'developer "0"',
         'con_notifytime "0"',
         'cl_hide_motd "1"',
@@ -549,13 +583,21 @@ export function playerCommands({
         'lightgamma "1.6"',
         'r_lighting_ambient "0.28"',
         'gl_overbright "1"',
-        'r_dynamic "1"',
+        'gl_spriteblend "1"',
+        `r_dynamic "${isMobileDevice() || isSafariBrowser() ? '0' : '1'}"`,
+        `cl_himodels "${isMobileDevice() || isSafariBrowser() ? '0' : '1'}"`,
+        'gl_shadows "0"',
+        'cl_shadows "0"',
+        'cl_weather "0"',
+        `r_detailtextures "${isMobileDevice() || isSafariBrowser() ? '0' : '1'}"`,
+        `r_decals "${isMobileDevice() || isSafariBrowser() ? '32' : '128'}"`,
+        `fps_max "${isMobileDevice() || isSafariBrowser() ? '60' : '120'}"`,
         'hideradar',
         'in_mouse "1"',
         'hud_capturemouse "1"',
         '+mlook',
         'rate 100000',
-        'cl_cmdrate 100',
-        'cl_updaterate 100',
+        `cl_cmdrate ${isMobileDevice() || isSafariBrowser() ? '60' : '100'}`,
+        `cl_updaterate ${isMobileDevice() || isSafariBrowser() ? '60' : '100'}`,
     ];
 }

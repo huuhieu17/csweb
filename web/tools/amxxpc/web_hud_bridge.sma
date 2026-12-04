@@ -38,6 +38,7 @@ public plugin_init() {
     register_event("AmmoX", "on_ammox", "be");
     register_clcmd("say", "on_say_all");
     register_clcmd("say_team", "on_say_team");
+    set_task(0.25, "task_radar_update", 7800, _, _, "b");
 }
 
 public client_putinserver(id) {
@@ -239,4 +240,55 @@ forward_chat(id, const scope[]) {
     new team = get_user_team(id);
     server_print("[WEBHUD] CHAT|%d|%d|%s|%s|%s", id, team, scope, name, msg);
     return PLUGIN_CONTINUE;
+}
+
+public task_radar_update() {
+    static mode[24];
+    get_cvar_string("ck_mode", mode, charsmax(mode));
+    new bool:isZm = (equali(mode, "TERMINATOR") || equali(mode, "nano_d"));
+
+    static players[32], num;
+    get_players(players, num, "h");
+    if (!num) return;
+
+    new p, i, j, id, pTeam, idTeam, alive, c4, role, Float:pOrig[3], Float:mOrig[3], Float:mAng[3];
+    static items[768], entry[48], len;
+
+    for (i = 0; i < num; i++) {
+        id = players[i];
+        if (is_user_bot(id) || !is_user_connected(id)) continue;
+        idTeam = _:cs_get_user_team(id);
+        if (idTeam != 1 && idTeam != 2) continue;
+
+        pev(id, pev_origin, mOrig);
+        pev(id, pev_v_angle, mAng);
+        items[0] = 0;
+        len = 0;
+
+        for (j = 1; j <= 32; j++) {
+            if (j == id || !is_user_connected(j)) continue;
+            p = j;
+            pTeam = _:cs_get_user_team(p);
+            if (pTeam != idTeam) continue;
+            alive = is_user_alive(p) ? 1 : 0;
+            c4 = (alive && user_has_weapon(p, CSW_C4)) ? 1 : 0;
+            role = isZm ? get_user_zm_role(p) : 0;
+            pev(p, pev_origin, pOrig);
+            formatex(entry, charsmax(entry), "%d:%d:%d:%.0f:%.0f:%d", p, alive, role, pOrig[0], pOrig[1], c4);
+            if (len > 0 && len < charsmax(items) - 2) {
+                items[len++] = ';';
+                items[len] = 0;
+            }
+            len += copy(items[len], charsmax(items) - len, entry);
+            if (len >= charsmax(items) - 52) break;
+        }
+        server_print("[WEBHUD] RADAR|%d|%.0f,%.0f,%.1f|%s", id, mOrig[0], mOrig[1], mAng[1], items);
+    }
+}
+
+stock get_user_zm_role(id) {
+    new Float:mhp;
+    pev(id, pev_max_health, mhp);
+    if (mhp >= 1800.0) return 1;
+    return 0;
 }
