@@ -42,11 +42,35 @@ export function defaultTouch(): boolean {
     return isMobileDevice();
 }
 
+let orientDismissed = false;
+
+export function resetMobileOrientDismiss() {
+    orientDismissed = false;
+    syncMobileEnvironment();
+}
+
+export function dismissMobileOrientPrompt() {
+    orientDismissed = true;
+    try { window.scrollTo(0, 1); } catch { /* ignore */ }
+    syncMobileEnvironment();
+}
+
+function getFullscreenEl(): Element | null {
+    const doc = document as Document & {
+        webkitFullscreenElement?: Element | null;
+        mozFullScreenElement?: Element | null;
+        msFullscreenElement?: Element | null;
+    };
+    return document.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement || null;
+}
+
 export function syncMobileEnvironment(): boolean {
     const mobile = isMobileDevice();
     const safari = isSafariBrowser();
     const standalone = isStandalonePwa();
     const portrait = window.innerHeight > window.innerWidth;
+    if (!portrait) orientDismissed = false;
+
     document.body.classList.toggle('cf-mobile', mobile);
     document.body.classList.toggle('cf-safari', safari);
     document.body.classList.toggle('cf-pwa', standalone);
@@ -58,12 +82,12 @@ export function syncMobileEnvironment(): boolean {
 
     const fsBtn = document.getElementById('btn-mobile-fs');
     if (fsBtn) {
-        fsBtn.textContent = document.fullscreenElement ? '⛶ Đang Full' : (standalone ? '⛶ PWA Full' : '⛶ Toàn màn');
+        fsBtn.textContent = getFullscreenEl() ? '⛶ Đang Full' : (standalone ? '⛶ PWA Full' : '⛶ Toàn màn');
     }
 
     const orientBar = document.getElementById('mobile-orient-bar');
     if (orientBar) {
-        orientBar.hidden = !mobile || !portrait;
+        orientBar.hidden = !mobile || !portrait || orientDismissed;
         const msg = document.getElementById('mobile-orient-msg');
         if (msg) {
             msg.textContent = 'Xoay ngang điện thoại để tiếp tục sử dụng & chiến đấu trên CF Mobile';
@@ -72,41 +96,82 @@ export function syncMobileEnvironment(): boolean {
     return mobile;
 }
 
-export async function forceMobileFullscreenAndLandscape(): Promise<{ fullscreen: boolean; landscape: boolean }> {
-    const root = document.documentElement as HTMLElement & {
-        webkitRequestFullscreen?: () => Promise<void> | void;
-    };
-    const doc = document as Document & { webkitFullscreenElement?: Element | null };
-    let fullscreen = Boolean(document.fullscreenElement || doc.webkitFullscreenElement);
-    const canFs = Boolean(root.requestFullscreen || root.webkitRequestFullscreen);
-    if (!fullscreen && canFs) {
+type FsCapableEl = HTMLElement & {
+    webkitRequestFullscreen?: () => Promise<void> | void;
+    mozRequestFullScreen?: () => Promise<void> | void;
+    msRequestFullscreen?: () => Promise<void> | void;
+};
+
+async function raceTimeout<T>(p: Promise<T>, ms = 400): Promise<T | undefined> {
+    let timer = 0;
+    try {
+        return await Promise.race([
+            p,
+            new Promise<undefined>((resolve) => {
+                timer = window.setTimeout(() => resolve(undefined), ms);
+            }),
+        ]);
+    } catch {
+        return undefined;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function tryRequestFullscreenEl(el: FsCapableEl): Promise<boolean> {
+    if (getFullscreenEl()) return true;
+    if (el.requestFullscreen) {
+        await raceTimeout(el.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions));
+        if (getFullscreenEl()) return true;
+        await raceTimeout(el.requestFullscreen());
+        if (getFullscreenEl()) return true;
+    }
+    const vendor = el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+    if (vendor) {
         try {
-            if (root.requestFullscreen) {
-                await root.requestFullscreen({ navigationUI: 'hide' } as FullscreenOptions);
-            } else if (root.webkitRequestFullscreen) {
-                await Promise.resolve(root.webkitRequestFullscreen());
-            }
-            fullscreen = Boolean(document.fullscreenElement || doc.webkitFullscreenElement);
-        } catch {
-            fullscreen = false;
+            await raceTimeout(Promise.resolve(vendor.call(el)));
+            if (getFullscreenEl()) return true;
+        } catch { /* continue */ }
+    }
+    return Boolean(getFullscreenEl());
+}
+
+export async function forceMobileFullscreenAndLandscape(): Promise<{ fullscreen: boolean; landscape: boolean }> {
+    const root = document.documentElement as FsCapableEl;
+    const body = document.body as FsCapableEl | null;
+    let fullscreen = Boolean(getFullscreenEl());
+    if (!fullscreen) {
+        fullscreen = await tryRequestFullscreenEl(root);
+        if (!fullscreen && body) {
+            fullscreen = await tryRequestFullscreenEl(body);
         }
     }
     if (!fullscreen) {
         try { window.scrollTo(0, 1); } catch { /* ignore */ }
-        if (isSafariBrowser() && !isStandalonePwa()) {
-            showToast("iPhone Safari không hỗ trợ API full màn hình trên tab web — bấm Chia sẻ (↑) → 'Thêm vào Màn hình chính' để chơi full 100%!", 5500);
-        }
     }
+
     let landscape = window.innerWidth >= window.innerHeight;
     const orientation = screen.orientation as (ScreenOrientation & { lock?: (mode: string) => Promise<void> }) | undefined;
     if (orientation?.lock) {
-        try {
-            await orientation.lock('landscape');
-            landscape = true;
-        } catch {
-            landscape = window.innerWidth >= window.innerHeight;
-        }
+        await raceTimeout(orientation.lock('landscape'));
+        landscape = window.innerWidth >= window.innerHeight;
     }
+
+    const statusEl = document.getElementById('mobile-orient-status');
+    if (!fullscreen && !landscape) {
+        const msg = (isSafariBrowser() && !isStandalonePwa())
+            ? "iPhone Safari chặn API Toàn màn hình trên tab web: hãy bấm Chia sẻ (↑) → 'Thêm vào Màn hình chính', hoặc xoay ngang máy thủ công."
+            : 'Trình duyệt chưa cấp phép Toàn màn hình / Xoay ngang tự động. Hãy xoay ngang điện thoại hoặc bấm "Tiếp tục ở màn hình dọc".';
+        if (statusEl) { statusEl.textContent = msg; statusEl.hidden = false; }
+        showToast(msg, 5500);
+    } else if (fullscreen && window.innerHeight > window.innerWidth) {
+        const msg = '✅ Đã bật Toàn màn hình! Hãy xoay ngang máy (tắt Khóa xoay) hoặc bấm "Tiếp tục ở màn hình dọc" để vào ngay.';
+        if (statusEl) { statusEl.textContent = msg; statusEl.hidden = false; }
+        showToast('✅ Đã bật Toàn màn hình!', 3200);
+    } else if (statusEl) {
+        statusEl.hidden = true;
+    }
+
     syncMobileEnvironment();
     window.dispatchEvent(new Event('resize'));
     return { fullscreen, landscape };

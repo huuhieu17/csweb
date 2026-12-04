@@ -191,6 +191,8 @@ export class CrossFireHud {
     private chatOpen = false;
     private chatScope: 'all' | 'team' = 'all';
     private respawnTimer = 0;
+    private autoJoinRetries = 0;
+    private lastAutoJoinAt = 0;
     private tdRule = 'kill_40';
     private roomId = '';
     private settings: CfSettings = loadCfSettings();
@@ -732,7 +734,19 @@ export class CrossFireHud {
                 this.players = ev.players;
                 if (this.myUid) {
                     const me = this.players.find(p => p.uid === this.myUid);
-                    if (me) this.myTeam = me.team === 'TERRORIST' ? 1 : me.team === 'CT' ? 2 : 0;
+                    if (me) {
+                        this.myTeam = me.team === 'TERRORIST' ? 1 : me.team === 'CT' ? 2 : 0;
+                        if (this.myTeam === 0 && !this.matchEnded && this.autoJoinRetries < 5) {
+                            const now = Date.now();
+                            if (now - this.lastAutoJoinAt >= 1800) {
+                                this.lastAutoJoinAt = now;
+                                this.autoJoinRetries++;
+                                queueCommands(this.engine, ['slot10', 'ck_force_join']);
+                            }
+                        } else if (this.myTeam === 1 || this.myTeam === 2) {
+                            this.autoJoinRetries = 0;
+                        }
+                    }
                 }
                 this.renderScoreTop();
                 this.renderScoreboard();
@@ -1029,31 +1043,42 @@ export class CrossFireHud {
         }
     }
 
+    private setPortraitSrc(src: string) {
+        const portraitEl = document.querySelector<HTMLImageElement>('.cf-portrait-bg');
+        const lineEl = document.querySelector<HTMLImageElement>('.cf-portrait-line');
+        if (!portraitEl || !src) return;
+        if (src.includes('HP_FLINE_')) {
+            const bgCandidate = src.replace('HP_FLINE_', 'HP_FBG_');
+            if (src.includes('HP_FLINE_NANO') || src.includes('HP_FLINE_TERMINATOR')) {
+                portraitEl.hidden = false;
+                portraitEl.src = '/suic-ui/PLAYMAIN/ICON/HP_FBG_NANO.png';
+            } else {
+                portraitEl.hidden = true;
+            }
+            if (lineEl) {
+                lineEl.hidden = false;
+                lineEl.src = src;
+            }
+            void bgCandidate;
+        } else {
+            portraitEl.hidden = false;
+            portraitEl.src = src;
+            if (lineEl) {
+                lineEl.hidden = false;
+                lineEl.src = src.replace('HP_FBG_', 'HP_FLINE_');
+            }
+        }
+    }
+
     private renderStaticIdentity() {
         const n1 = document.getElementById('cf-hud-name');
         const n2 = document.getElementById('cf-player-name');
         const bagNumEl = document.getElementById('cf-active-bag-num');
-        const portraitEl = document.querySelector<HTMLImageElement>('.cf-portrait-bg');
-        const lineEl = document.querySelector<HTMLImageElement>('.cf-portrait-line');
         if (n1) n1.textContent = this.playerName;
         if (n2) n2.textContent = this.playerName;
         if (bagNumEl) bagNumEl.textContent = String(this.activeBag);
-        if (portraitEl && this.characterPortrait) {
-            const isLineOnly = this.characterPortrait.includes('HP_FLINE_');
-            if (isLineOnly) {
-                portraitEl.hidden = true;
-                if (lineEl) {
-                    lineEl.hidden = false;
-                    lineEl.src = this.characterPortrait;
-                }
-            } else {
-                portraitEl.hidden = false;
-                portraitEl.src = this.characterPortrait;
-                if (lineEl) {
-                    lineEl.hidden = false;
-                    lineEl.src = this.characterPortrait.replace('HP_FBG_', 'HP_FLINE_');
-                }
-            }
+        if (this.characterPortrait) {
+            this.setPortraitSrc(this.characterPortrait);
         }
     }
 
@@ -1435,8 +1460,7 @@ export class CrossFireHud {
                 if (prompt) prompt.hidden = true;
                 const zsk = document.getElementById('cf-zskill-prompt');
                 if (zsk) zsk.hidden = true;
-                const port = document.querySelector<HTMLImageElement>('.cf-portrait-bg');
-                if (port && this.characterPortrait) port.src = this.characterPortrait;
+                if (this.characterPortrait) this.setPortraitSrc(this.characterPortrait);
                 break;
             }
             case 'start': {
@@ -1528,8 +1552,7 @@ export class CrossFireHud {
                 if (isMe) {
                     this.myRole = 2;
                     this.heroEligible = false;
-                    const port = document.querySelector<HTMLImageElement>('.cf-portrait-bg');
-                    if (port) port.src = '/suic-ui/PLAYMAIN/ICON/HP_FLINE_NANO.png';
+                    this.setPortraitSrc('/suic-ui/PLAYMAIN/ICON/HP_FLINE_NANO.png');
                     const prompt = document.getElementById('cf-hero-prompt');
                     if (prompt) prompt.hidden = true;
                     this.showModeBanner(
@@ -1559,8 +1582,7 @@ export class CrossFireHud {
                     this.clearZSense();
                     const prompt = document.getElementById('cf-hero-prompt');
                     if (prompt) prompt.hidden = true;
-                    const port = document.querySelector<HTMLImageElement>('.cf-portrait-bg');
-                    if (port) port.src = '/suic-ui/PLAYMAIN/ICON/HP_FLINE_NANO.png';
+                    this.setPortraitSrc('/suic-ui/PLAYMAIN/ICON/HP_FLINE_NANO.png');
                     playUiSound(this.isFemale ? 'NANO/WomanNanoAppearSnd.wav' : 'NANO/NanoAppearSnd.wav', 0.78);
                 } else {
                     playUiSound('NANO/NanoAppearSnd.wav', 0.65);
@@ -1583,8 +1605,7 @@ export class CrossFireHud {
                     this.heroEligible = false;
                     const prompt = document.getElementById('cf-hero-prompt');
                     if (prompt) prompt.hidden = true;
-                    const port = document.querySelector<HTMLImageElement>('.cf-portrait-bg');
-                    if (port) port.src = '/suic-ui/PLAYMAIN/ICON/HP_FLINE_HERO.png';
+                    this.setPortraitSrc('/suic-ui/PLAYMAIN/ICON/HP_FLINE_HERO.png');
                     playUiSound(this.isFemale ? 'NANO/WomanHeroAppear.wav' : 'NANO/HumanBossAppear.wav', 0.85);
                 } else {
                     playUiSound('CORE/UI_SPECIALKILL2.wav', 0.8);

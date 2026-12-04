@@ -101,6 +101,26 @@ body.cf-mobile #mobile-orient-msg {
     color: #c5d4e8;
     max-width: 290px;
 }
+body.cf-mobile .mob-orient-status {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #ffe299;
+    background: rgba(255, 179, 56, 0.14);
+    border: 1px solid rgba(255, 179, 56, 0.42);
+    border-radius: 6px;
+    padding: 8px 10px;
+}
+body.cf-mobile .mob-orient-skip {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #48586e;
+    border-radius: 6px;
+    background: rgba(24, 32, 46, 0.86);
+    color: #cbd8ec;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
 body.cf-mobile .mob-orient-actions {
     width: 100%;
     display: flex;
@@ -631,10 +651,10 @@ body.cf-mobile .cf-player-box {
     background: rgba(10, 14, 22, 0.56);
     border-radius: 4px;
 }
-body.cf-mobile .cf-portrait {
+body.cf-mobile #cf-hud .cf-portrait {
     width: 48px;
 }
-body.cf-mobile .cf-portrait-name {
+body.cf-mobile #cf-hud .cf-portrait-name {
     font-size: 8px;
     max-width: 100%;
     overflow: hidden;

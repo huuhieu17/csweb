@@ -87,6 +87,8 @@ export class GameServer extends EventEmitter {
             'mp_friendlyfire 0',
             'mp_autoteambalance 0',
             'mp_limitteams 0',
+            'allow_spectators 0',
+            'humans_join_team "any"',
             'mp_consistency 0',
             'mp_flashlight 1',
             'mp_footsteps 1',

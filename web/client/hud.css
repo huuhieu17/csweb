@@ -590,7 +590,7 @@ body.cf-modal-open #cf-hud a { cursor: pointer !important; }
     align-items: flex-end;
     gap: 10px;
 }
-.cf-portrait {
+#cf-hud .cf-portrait {
     position: relative;
     width: 82px;
     height: 86px;
@@ -604,8 +604,8 @@ body.cf-modal-open #cf-hud a { cursor: pointer !important; }
     justify-content: flex-end;
     pointer-events: none;
 }
-.cf-portrait-bg,
-.cf-portrait-line {
+#cf-hud .cf-portrait-bg,
+#cf-hud .cf-portrait-line {
     position: absolute;
     left: 0;
     right: 0;
@@ -615,16 +615,16 @@ body.cf-modal-open #cf-hud a { cursor: pointer !important; }
     object-fit: contain;
     pointer-events: none;
 }
-.cf-portrait-bg {
+#cf-hud .cf-portrait-bg {
     opacity: 0.9;
     filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
 }
-.cf-portrait-line {
+#cf-hud .cf-portrait-line {
     z-index: 1;
     opacity: 0.96;
     filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.9));
 }
-.cf-portrait-name {
+#cf-hud .cf-portrait-name {
     position: relative;
     z-index: 2;
     width: 100%;

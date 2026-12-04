@@ -485,17 +485,35 @@ stock get_wanted_team(id) {
 
 stock force_clear_spectator_and_spawn(id) {
     new wantTeam = get_wanted_team(id);
+    new CsTeams:wantCs = (wantTeam == 1) ? CS_TEAM_T : CS_TEAM_CT;
+    new CsInternalModel:wantModel = (wantTeam == 1) ? CS_T_TERROR : CS_CT_URBAN;
     new CsTeams:curTeam = cs_get_user_team(id);
-    if (curTeam == CS_TEAM_UNASSIGNED || curTeam == CS_TEAM_SPECTATOR) {
-        cs_set_user_team(id, wantTeam == 1 ? CS_TEAM_T : CS_TEAM_CT);
+    new joinState = get_pdata_int(id, 121);
+    if (curTeam != wantCs || joinState != 0) {
+        if (curTeam == CS_TEAM_UNASSIGNED || curTeam == CS_TEAM_SPECTATOR) {
+            set_pdata_int(id, 121, 4); // PICKINGTEAM
+            set_pdata_int(id, 205, 1); // Menu_ChooseTeam
+            client_cmd(id, "slot10");
+            engclient_cmd(id, "jointeam", wantTeam == 1 ? "1" : "2");
+        }
+        if (get_pdata_int(id, 205) == 3 || get_pdata_int(id, 121) != 0) {
+            set_pdata_int(id, 205, 3); // Menu_ChooseAppearance
+            engclient_cmd(id, "joinclass", "5");
+        }
+        curTeam = cs_get_user_team(id);
+        if (curTeam != CS_TEAM_T && curTeam != CS_TEAM_CT) {
+            cs_set_user_team(id, wantCs, wantModel);
+        }
     }
     if (get_pdata_int(id, 121) != 0) set_pdata_int(id, 121, 0);
     if (get_pdata_int(id, 205) != 0) set_pdata_int(id, 205, 0);
     client_cmd(id, "slot10");
     set_pev(id, pev_iuser1, 0);
     set_pev(id, pev_iuser2, 0);
-    set_pev(id, pev_deadflag, DEAD_RESPAWNABLE);
-    ExecuteHamB(Ham_CS_RoundRespawn, id);
+    if (!is_user_alive(id)) {
+        set_pev(id, pev_deadflag, DEAD_RESPAWNABLE);
+        ExecuteHamB(Ham_CS_RoundRespawn, id);
+    }
 }
 
 public cmd_ck_force_join(id) {
@@ -538,12 +556,14 @@ public task_send_jointeam(taskId) {
         set_task(0.05, "task_send_joinclass", TASK_JOINCLASS + id);
         return;
     }
-    if (menuState == 1 || joinState == 3 || joinState == 4) {
+    if (t == CS_TEAM_UNASSIGNED || t == CS_TEAM_SPECTATOR || menuState == 1 || joinState != 0) {
         new wantTeam = get_wanted_team(id);
         client_cmd(id, "slot10");
+        set_pdata_int(id, 121, 4); // PICKINGTEAM so HandleMenu_ChooseTeam accepts jointeam even from SHOWLTEXT
+        set_pdata_int(id, 205, 1); // Menu_ChooseTeam
         engclient_cmd(id, "jointeam", wantTeam == 1 ? "1" : "2");
         remove_task(TASK_JOINCLASS + id);
-        set_task(0.1, "task_send_joinclass", TASK_JOINCLASS + id);
+        set_task(0.08, "task_send_joinclass", TASK_JOINCLASS + id);
     }
 }
 
@@ -557,29 +577,29 @@ public task_send_joinclass(taskId) {
         force_clear_spectator_and_spawn(id);
         return;
     }
-    if (menuState == 3) {
+    if (t != CS_TEAM_T && t != CS_TEAM_CT) {
+        new wantTeam = get_wanted_team(id);
+        set_pdata_int(id, 121, 4);
+        set_pdata_int(id, 205, 1);
+        engclient_cmd(id, "jointeam", wantTeam == 1 ? "1" : "2");
+        remove_task(TASK_JOINCLASS + id);
+        set_task(0.12, "task_send_joinclass", TASK_JOINCLASS + id);
+        return;
+    }
+    if (menuState == 3 || joinState != 0) {
         if (g_PlayerJoined[id] < 1) g_PlayerJoined[id] = 1;
+        set_pdata_int(id, 205, 3); // Menu_ChooseAppearance
         engclient_cmd(id, "joinclass", "5");
         remove_task(TASK_FORCESPAWN + id);
         set_task(0.2, "task_force_spawn", TASK_FORCESPAWN + id);
         return;
-    }
-    if (menuState == 1 || joinState == 3 || joinState == 4) {
-        new wantTeam = get_wanted_team(id);
-        engclient_cmd(id, "jointeam", wantTeam == 1 ? "1" : "2");
-        remove_task(TASK_JOINCLASS + id);
-        set_task(0.15, "task_send_joinclass", TASK_JOINCLASS + id);
     }
 }
 
 public task_force_spawn(taskId) {
     new id = taskId - TASK_FORCESPAWN;
     if (!is_user_connected(id) || is_user_bot(id) || is_user_alive(id)) return;
-    if (get_pdata_int(id, 121) != 0) return;
-    new CsTeams:t = cs_get_user_team(id);
-    if (t == CS_TEAM_T || t == CS_TEAM_CT) {
-        force_clear_spectator_and_spawn(id);
-    }
+    force_clear_spectator_and_spawn(id);
 }
 
 public task_join_watchdog(taskId) {
@@ -591,14 +611,36 @@ public task_join_watchdog(taskId) {
     new joinState = get_pdata_int(id, 121);
     new menuState = get_pdata_int(id, 205);
     new CsTeams:t = cs_get_user_team(id);
-    if (is_user_alive(id)) {
+    if (is_user_alive(id) && (t == CS_TEAM_T || t == CS_TEAM_CT) && joinState == 0) {
         g_PlayerJoined[id] = 2;
         remove_task(taskId);
         return;
     }
-    server_print("[JOINDBG] watchdog id=%d alive=0 team=%d want=%d menu=%d joinState=%d joined=%d",
-        id, _:t, get_wanted_team(id), menuState, joinState, g_PlayerJoined[id]);
-    // If the player has already spawned once and is in Bomb/Ghost/Zombie mid-round, let round rules handle death
+    server_print("[JOINDBG] watchdog id=%d alive=%d team=%d want=%d menu=%d joinState=%d joined=%d",
+        id, is_user_alive(id) ? 1 : 0, _:t, get_wanted_team(id), menuState, joinState, g_PlayerJoined[id]);
+
+    // Never allow a human player to remain stuck in UNASSIGNED or SPECTATOR
+    if (t == CS_TEAM_UNASSIGNED || t == CS_TEAM_SPECTATOR || joinState != 0) {
+        if (t != CS_TEAM_T && t != CS_TEAM_CT) {
+            new wantTeam = get_wanted_team(id);
+            client_cmd(id, "slot10");
+            set_pdata_int(id, 121, 4);
+            set_pdata_int(id, 205, 1);
+            engclient_cmd(id, "jointeam", wantTeam == 1 ? "1" : "2");
+            remove_task(TASK_JOINCLASS + id);
+            set_task(0.08, "task_send_joinclass", TASK_JOINCLASS + id);
+            return;
+        }
+        if (menuState == 3 || joinState != 0) {
+            set_pdata_int(id, 205, 3);
+            engclient_cmd(id, "joinclass", "5");
+            remove_task(TASK_FORCESPAWN + id);
+            set_task(0.18, "task_force_spawn", TASK_FORCESPAWN + id);
+            return;
+        }
+    }
+
+    // If the player has already spawned once on a valid team and is in Bomb/Ghost/Zombie mid-round, let round rules handle death
     if (g_PlayerJoined[id] >= 2) {
         new mode[24];
         get_cvar_string("ck_mode", mode, charsmax(mode));
@@ -608,23 +650,7 @@ public task_join_watchdog(taskId) {
         }
         if (task_exists(TASK_RESPAWN + id)) return;
     }
-    if (joinState != 0) {
-        if (menuState == 3) {
-            engclient_cmd(id, "joinclass", "5");
-        } else if (menuState == 1 || joinState == 3 || joinState == 4) {
-            new wantTeam = get_wanted_team(id);
-            client_cmd(id, "slot10");
-            engclient_cmd(id, "jointeam", wantTeam == 1 ? "1" : "2");
-            remove_task(TASK_JOINCLASS + id);
-            set_task(0.1, "task_send_joinclass", TASK_JOINCLASS + id);
-        } else {
-            force_clear_spectator_and_spawn(id);
-        }
-        return;
-    }
-    if (t == CS_TEAM_T || t == CS_TEAM_CT || t == CS_TEAM_UNASSIGNED || t == CS_TEAM_SPECTATOR) {
-        force_clear_spectator_and_spawn(id);
-    }
+    force_clear_spectator_and_spawn(id);
 }
 
 load_player_bag_from_info(id) {

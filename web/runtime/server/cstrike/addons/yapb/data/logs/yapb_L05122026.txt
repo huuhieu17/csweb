@@ -20,3 +20,4 @@
 2026-12-05 01:39:11 (ERROR): Unable to open Practice file for reading (filename: 'addons\yapb\data\train\#shenghuagangkou.prc').
 2026-12-05 01:55:09 (ERROR): https ca bundle is missing, tls connections will be unverified
 2026-12-05 02:09:52 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 06:17:10 (ERROR): https ca bundle is missing, tls connections will be unverified

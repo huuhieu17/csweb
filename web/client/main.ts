@@ -34,6 +34,7 @@ import {
     $,
     allowUnload,
     defaultTouch,
+    dismissMobileOrientPrompt,
     enterGame,
     esc,
     forceMobileFullscreenAndLandscape,
@@ -1543,6 +1544,9 @@ document.getElementById('btn-mobile-fs')?.addEventListener('click', () => {
 });
 document.getElementById('btn-mobile-orient-go')?.addEventListener('click', () => {
     void forceMobileFullscreenAndLandscape();
+});
+document.getElementById('btn-mobile-orient-dismiss')?.addEventListener('click', () => {
+    dismissMobileOrientPrompt();
 });
 document.getElementById('btn-mobile-layout-lobby')?.addEventListener('click', () => {
     openMobileLayoutEditor({
