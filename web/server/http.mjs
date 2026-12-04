@@ -15,6 +15,7 @@ const MIME = {
     '.jpg': 'image/jpeg',
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
+    '.webmanifest': 'application/manifest+json; charset=utf-8',
     '.zip': 'application/zip',
     '.pk3': 'application/octet-stream',
     '.bsp': 'application/octet-stream',

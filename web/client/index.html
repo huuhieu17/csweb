@@ -6,6 +6,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#0b0f17">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
     <title>CF Steve — Đột Kích Web Edition</title>
     <script type="module" src="./main.ts"></script>
 </head>
@@ -83,6 +86,7 @@
             </nav>
 
             <div class="top-actions">
+                <button id="btn-preload-status" type="button" class="btn-preload-pill" title="Tải dữ liệu game trước & quản lý cache PWA">⬇ Tải trước game</button>
                 <button id="btn-mobile-fs" type="button" title="Toàn màn hình & Xoay ngang">⛶ Toàn màn</button>
                 <button id="btn-logout" type="button" class="btn-logout">Thoát</button>
             </div>
@@ -379,6 +383,62 @@
                         <div id="gacha-history-list" class="gacha-history-list"></div>
                     </div>
                 </main>
+            </div>
+        </div>
+
+        <!-- PRELOADER & PWA CACHE MODAL -->
+        <div id="preload-modal" class="preload-modal" hidden>
+            <div class="preload-card">
+                <div class="preload-head">
+                    <div>
+                        <h3>TẢI DỮ LIỆU GAME &amp; PWA CACHE</h3>
+                        <p id="preload-storage-info" class="preload-sub">Đang kiểm tra dung lượng bộ nhớ trình duyệt…</p>
+                    </div>
+                    <button id="btn-preload-close" type="button" class="btn-ghost sm">Đóng</button>
+                </div>
+
+                <div class="preload-item">
+                    <div class="preload-item-row">
+                        <strong>1. Tài nguyên PWA (Engine WASM, UI &amp; Ảnh)</strong>
+                        <span id="preload-pwa-detail" class="preload-detail">0 / 0</span>
+                    </div>
+                    <div class="preload-track"><div id="preload-pwa-bar" class="preload-bar pwa" style="width:0%"></div></div>
+                    <div class="preload-item-actions">
+                        <button id="btn-preload-pwa" type="button" class="btn-ghost sm">Cập nhật Cache PWA</button>
+                        <button id="btn-pwa-install" type="button" class="btn-primary sm" hidden>📲 Cài đặt App (PWA)</button>
+                    </div>
+                </div>
+
+                <div class="preload-item">
+                    <div class="preload-item-row">
+                        <strong>2. Gói dữ liệu game gốc (valve.zip ~560 MB)</strong>
+                        <span id="preload-core-detail" class="preload-detail">Chưa tải</span>
+                    </div>
+                    <div class="preload-track"><div id="preload-core-bar" class="preload-bar" style="width:0%"></div></div>
+                    <div class="preload-item-actions">
+                        <button id="btn-preload-toggle" type="button" class="btn-primary sm">▶ Bắt đầu tải nền</button>
+                        <label class="preload-auto-chk">
+                            <input id="chk-preload-auto" type="checkbox" checked> Tự động tải nền khi mở web
+                        </label>
+                    </div>
+                </div>
+
+                <div class="preload-item">
+                    <div class="preload-item-row">
+                        <strong>3. Bản đồ (.bsp) vào trận không cần chờ</strong>
+                        <span id="preload-maps-detail" class="preload-detail">0 / 0 bản đồ</span>
+                    </div>
+                    <div class="preload-track"><div id="preload-maps-bar" class="preload-bar maps" style="width:0%"></div></div>
+                    <div class="preload-item-actions">
+                        <button id="btn-preload-maps-popular" type="button" class="btn-ghost sm">Tải 5 Map Phổ Biến</button>
+                        <button id="btn-preload-maps-all" type="button" class="btn-ghost sm">Tải Tất Cả Map</button>
+                    </div>
+                </div>
+
+                <div class="preload-foot">
+                    <span class="preload-tip">Tải nền tự tạm dừng khi bạn vào trận và lưu từng phần 16 MB nên không mất tiến trình.</span>
+                    <button id="btn-preload-clear" type="button" class="btn-danger sm">Xóa Cache</button>
+                </div>
             </div>
         </div>
     </section>

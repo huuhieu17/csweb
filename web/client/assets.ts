@@ -105,19 +105,22 @@ export async function loadAssets(url: string, version: string, size: number, sin
     return loadAssetsFromNetwork(url, version, size, unzip, progress, db);
 }
 
-async function fetchRangeChunk(url: string, start: number, end: number, retries = 3): Promise<Uint8Array> {
+async function fetchRangeChunk(url: string, start: number, end: number, retries = 3, signal?: AbortSignal): Promise<Uint8Array> {
     let lastErr: unknown;
     for (let attempt = 0; attempt < retries; attempt++) {
+        if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
         try {
             const res = await fetch(url, {
                 cache: 'no-store',
                 headers: { Range: `bytes=${start}-${end}` },
+                signal,
             });
             if (res.status !== 206 && res.status !== 200) {
                 throw new Error(`HTTP ${res.status}`);
             }
             return new Uint8Array(await res.arrayBuffer());
         } catch (err) {
+            if (signal?.aborted || (err as { name?: string })?.name === 'AbortError') throw err;
             lastErr = err;
             await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
         }
@@ -203,4 +206,124 @@ export async function loadMapBsp(mapName: string): Promise<Uint8Array> {
         await req(tx(db, 'readwrite').put(buf, key)).catch(() => undefined);
     }
     return new Uint8Array(buf);
+}
+
+export type AssetsCacheStatus = {
+    complete: boolean;
+    cachedParts: number;
+    totalParts: number;
+    cachedBytes: number;
+    totalBytes: number;
+    cachedMaps: string[];
+};
+
+export async function getAssetsCacheStatus(version: string, size: number): Promise<AssetsCacheStatus> {
+    const totalParts = size > 0 ? Math.ceil(size / CHUNK_SIZE) : 0;
+    const db = await openDb();
+    if (!db) {
+        return { complete: false, cachedParts: 0, totalParts, cachedBytes: 0, totalBytes: size, cachedMaps: [] };
+    }
+    try {
+        const keys = (await req(tx(db, 'readonly').getAllKeys())).map(String);
+        const cachedMaps = keys.filter(k => k.startsWith('map:')).map(k => k.slice(4));
+        const meta = await req(tx(db, 'readonly').get(`${version}:meta`)) as { parts: number; size: number } | undefined;
+        let cachedParts = 0;
+        let cachedBytes = 0;
+        for (let i = 0; i < totalParts; i++) {
+            if (keys.includes(`${version}:${i}`)) {
+                cachedParts++;
+                const end = Math.min(size - 1, (i + 1) * CHUNK_SIZE - 1);
+                cachedBytes += end - i * CHUNK_SIZE + 1;
+            }
+        }
+        const complete = Boolean(meta && meta.parts >= totalParts && cachedParts >= totalParts && totalParts > 0);
+        return { complete, cachedParts, totalParts, cachedBytes, totalBytes: size, cachedMaps };
+    } catch {
+        return { complete: false, cachedParts: 0, totalParts, cachedBytes: 0, totalBytes: size, cachedMaps: [] };
+    }
+}
+
+export async function prefetchAssets(
+    url: string,
+    version: string,
+    size: number,
+    onProgress: (done: number, total: number, cachedParts: number, totalParts: number) => void,
+    signal?: AbortSignal,
+): Promise<boolean> {
+    const db = await openDb();
+    if (!db || size <= 0) return false;
+
+    await dropOtherVersions(db, version).catch(() => undefined);
+    const totalParts = Math.ceil(size / CHUNK_SIZE);
+    let done = 0;
+    let cachedParts = 0;
+
+    for (let idx = 0; idx < totalParts; idx++) {
+        if (signal?.aborted) return false;
+        const offset = idx * CHUNK_SIZE;
+        const end = Math.min(size - 1, offset + CHUNK_SIZE - 1);
+        const expectedLen = end - offset + 1;
+
+        let already = false;
+        try {
+            const existing = await req(tx(db, 'readonly').get(`${version}:${idx}`)) as ArrayBuffer | undefined;
+            if (existing && existing.byteLength === expectedLen) {
+                already = true;
+            }
+        } catch { /* ignore */ }
+
+        if (!already) {
+            const buf = await fetchRangeChunk(url, offset, end, 3, signal);
+            const copy = buf.byteLength === buf.buffer.byteLength ? buf.buffer : buf.slice().buffer;
+            await req(tx(db, 'readwrite').put(copy, `${version}:${idx}`));
+            // Yield gently so background download never starves lobby UI or user interactions
+            await new Promise(r => setTimeout(r, 60));
+        }
+
+        cachedParts++;
+        done += expectedLen;
+        onProgress(done, size, cachedParts, totalParts);
+    }
+
+    await req(tx(db, 'readwrite').put({ parts: totalParts, size: done }, `${version}:meta`));
+    return true;
+}
+
+export async function prefetchMaps(
+    mapIds: string[],
+    onProgress: (done: number, total: number, currentMap: string) => void,
+    signal?: AbortSignal,
+): Promise<number> {
+    const db = await openDb();
+    if (!db || !mapIds.length) return 0;
+
+    const existingKeys = new Set((await req(tx(db, 'readonly').getAllKeys())).map(String));
+    let done = 0;
+    const total = mapIds.length;
+
+    for (const id of mapIds) {
+        if (signal?.aborted) break;
+        const key = `map:${id}`;
+        if (!existingKeys.has(key)) {
+            try {
+                const res = await fetch(`/api/map/${encodeURIComponent(id)}.bsp`, { signal });
+                if (res.ok) {
+                    const buf = await res.arrayBuffer();
+                    await req(tx(db, 'readwrite').put(buf, key));
+                }
+            } catch (err) {
+                if (signal?.aborted || (err as { name?: string })?.name === 'AbortError') break;
+            }
+            await new Promise(r => setTimeout(r, 40));
+        }
+        done++;
+        onProgress(done, total, id);
+    }
+    return done;
+}
+
+export async function clearAssetsCache() {
+    const db = await openDb();
+    if (!db) return;
+    await req(tx(db, 'readwrite').clear()).catch(() => undefined);
 }

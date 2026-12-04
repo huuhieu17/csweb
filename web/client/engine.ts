@@ -8,6 +8,17 @@ import menuURL from '@cs16/cl_dlls/menu_emscripten_wasm32.wasm?url';
 import serverURL from '@cs16/dlls/cs_emscripten_wasm32.wasm?url';
 import csExtrasURL from '@cs16/extras.pk3?url';
 
+export const PRECACHE_ENGINE_URLS = [
+    xashURL,
+    webgl2URL,
+    filesystemURL,
+    valveExtrasURL,
+    clientURL,
+    menuURL,
+    serverURL,
+    csExtrasURL,
+];
+
 export const SERVER_ADDRESS = '127.0.0.1:8080';
 export const SERVER_IP: [number, number, number, number] = [127, 0, 0, 1];
 export const SERVER_PORT = 8080;

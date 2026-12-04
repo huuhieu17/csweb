@@ -1,0 +1,25 @@
+{
+  "name": "CF Steve — Đột Kích Web Edition",
+  "short_name": "CF Steve",
+  "description": "Chơi Đột Kích CrossFire trực tiếp trên trình duyệt — Hỗ trợ tải nền & lưu cache PWA.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

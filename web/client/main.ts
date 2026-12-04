@@ -23,6 +23,7 @@ import {
 } from './engine';
 import { CrossFireHud, playUiSound, type BagSlots } from './hud';
 import { GachaController, type GachaCapsule, type GachaReward } from './gacha-ui';
+import { GamePreloader } from './preloader';
 import {
     normalizeMobileLayout,
     openMobileLayoutEditor,
@@ -317,6 +318,7 @@ let shopFilter = 'all';
 const canvas = $<HTMLCanvasElement>('canvas');
 const fullscreenInput = $<HTMLInputElement>('fullscreen');
 const touchInput = $<HTMLInputElement>('touch');
+const preloader = new GamePreloader();
 
 async function api<T>(url: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = {};
@@ -416,6 +418,7 @@ $('auth-form').addEventListener('submit', async (e) => {
 $('btn-logout').addEventListener('click', () => {
     token = '';
     user = null;
+    preloader.pause();
     currentRoom = null;
     localStorage.removeItem(TOKEN_KEY);
     $('channel-browser').hidden = false;
@@ -458,6 +461,7 @@ async function enterPortal() {
     renderStorage();
     renderShop();
     renderGacha();
+    void preloader.attach(stRes.assets || undefined, catRes);
 }
 
 function populateSelects() {
@@ -1285,6 +1289,7 @@ $('btn-start-match').addEventListener('click', async () => {
 });
 
 async function launchGame(activeMap: string, team: number, bag: BagSlots, activeMode = 'td', activeTdRule = 'kill_40', roomId = '') {
+    preloader.pauseForGame();
     if (!status?.assets) throw new Error('Thiếu gói tài nguyên valve.zip.');
     const assets = status.assets;
     const webid = crypto.randomUUID ? crypto.randomUUID().slice(0, 16) : String(Math.random()).slice(2, 14);
