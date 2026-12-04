@@ -1,15 +1,16 @@
 services:
   mongo:
-    image: mongo:7
+    image: mongo:3
     container_name: cf-steve-mongo
     restart: unless-stopped
     volumes:
       - cf_mongo_data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 6
+      start_period: 15s
 
   cf-web:
     image: ${DOCKER_IMAGE:-huuhieu17/cf-steve:latest}
