@@ -21,3 +21,6 @@
 2026-12-05 01:55:09 (ERROR): https ca bundle is missing, tls connections will be unverified
 2026-12-05 02:09:52 (ERROR): https ca bundle is missing, tls connections will be unverified
 2026-12-05 06:17:10 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 07:03:20 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 07:16:29 (ERROR): https ca bundle is missing, tls connections will be unverified
+2026-12-05 07:18:18 (ERROR): https ca bundle is missing, tls connections will be unverified

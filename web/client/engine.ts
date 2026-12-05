@@ -147,7 +147,18 @@ export function fetchExtras(): Promise<[ArrayBuffer, ArrayBuffer]> {
     ]);
 }
 
-const suicSoundCaseMap = new Map<string, string>();
+const soundCaseMap = new Map<string, string>();
+const suicMdlMemfsPaths: string[] = [];
+
+function registerSoundPathCase(relAfterCstrike: string) {
+    const low = relAfterCstrike.toLowerCase();
+    if (low.startsWith('suic_sounds/')) {
+        soundCaseMap.set(low, relAfterCstrike);
+    } else if (low.startsWith('sound/')) {
+        const afterSound = relAfterCstrike.slice('sound/'.length);
+        soundCaseMap.set(afterSound.toLowerCase(), afterSound);
+    }
+}
 
 function patchMdlViewOffset(relPath: string, data: Uint8Array) {
     if (!/\.mdl$/i.test(relPath) || data.length < 260) return;
@@ -164,30 +175,37 @@ function patchMdlViewOffset(relPath: string, data: Uint8Array) {
             dv.setFloat32(boneIdx + 72, dv.getFloat32(boneIdx + 72, true) + dropZ, true);
         }
     }
-    // Normalize Windows backslashes in embedded QC event sound paths (e.g. ..\SUIC_SOUNDS\THROW\...)
-    if (relPath.toLowerCase().includes('suic_models/')) {
-        const txt = new TextDecoder('latin1').decode(data);
-        const re = /SUIC_SOUNDS[\\/][^\0\r\n"']+\.wav/gi;
-        let m: RegExpExecArray | null;
-        while ((m = re.exec(txt)) !== null) {
-            const norm = m[0].replace(/\\/g, '/');
-            const actual = suicSoundCaseMap.get(norm.toLowerCase()) || norm;
-            if (actual.length === m[0].length) {
-                for (let j = 0; j < actual.length; j++) {
-                    data[m.index + j] = actual.charCodeAt(j);
-                }
-            } else if (norm !== m[0]) {
-                for (let j = 0; j < norm.length; j++) {
-                    data[m.index + j] = norm.charCodeAt(j);
-                }
+}
+
+function patchMdlSoundEvents(data: Uint8Array): boolean {
+    const txt = new TextDecoder('latin1').decode(data);
+    const re = /(?:(?:\.\.[\\/])+)?(?:SUIC_SOUNDS|suic_sounds|weapons|player|NANO|rez)[\\/][^\0\r\n"']+\.wav/gi;
+    let changed = false;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(txt)) !== null) {
+        const raw = m[0];
+        let norm = raw.replace(/\\/g, '/').replace(/^(?:\.\.\/)+/, '');
+        if (/^rez\/snd\/weapon\/an94\/an94_select\.wav$/i.test(norm)) {
+            norm = 'SUIC_SOUNDS/MAIN/AN94/AN94_SELECT.wav';
+        }
+        const actual = soundCaseMap.get(norm.toLowerCase()) || norm;
+        if (actual.length <= raw.length && actual !== raw) {
+            for (let j = 0; j < actual.length; j++) {
+                data[m.index + j] = actual.charCodeAt(j);
             }
+            for (let j = actual.length; j < raw.length; j++) {
+                data[m.index + j] = 0;
+            }
+            changed = true;
         }
     }
+    return changed;
 }
 
 export function createFsSink(fs: FS) {
     const dirs = new Set<string>();
     const stats = { files: 0, bytes: 0 };
+    suicMdlMemfsPaths.length = 0;
     const sink = (name: string, data: Uint8Array) => {
         const p = `/rodir/${name}`;
         const dir = p.slice(0, p.lastIndexOf('/'));
@@ -197,14 +215,29 @@ export function createFsSink(fs: FS) {
         }
         patchMdlViewOffset(name, data);
         fs.writeFile(p, data, { canOwn: true });
-        if (name.toLowerCase().startsWith('cstrike/suic_sounds/')) {
-            const relAfterCstrike = name.slice('cstrike/'.length);
-            suicSoundCaseMap.set(relAfterCstrike.toLowerCase(), relAfterCstrike);
+        if (name.toLowerCase().includes('suic_models/') && /\.mdl$/i.test(name)) {
+            suicMdlMemfsPaths.push(p);
         }
+        registerSoundPathCase(name.replace(/^cstrike\//i, ''));
         stats.files++;
         stats.bytes += data.length;
     };
     return { sink, stats };
+}
+
+function ensureSoundAlias(fs: FS, aliasAbs: string, targetRel: string) {
+    try {
+        if (fs.analyzePath(aliasAbs).exists) return;
+        const resolved = soundCaseMap.get(targetRel.toLowerCase());
+        const targetAbs = resolved
+            ? (resolved.toLowerCase().startsWith('suic_sounds/') ? `/rodir/cstrike/${resolved}` : `/rodir/cstrike/sound/${resolved}`)
+            : `/rodir/cstrike/${targetRel}`;
+        if (!fs.analyzePath(targetAbs).exists) return;
+        const parent = aliasAbs.slice(0, aliasAbs.lastIndexOf('/'));
+        fs.mkdirTree(parent, 0o777);
+        fs.symlink(targetAbs, aliasAbs);
+        registerSoundPathCase(aliasAbs.replace(/^\/rodir\/cstrike\//, ''));
+    } catch { /* ignore */ }
 }
 
 export function mountExtras(fs: FS, [valveExtras, csExtras]: [ArrayBuffer, ArrayBuffer]) {
@@ -247,6 +280,39 @@ export function mountExtras(fs: FS, [valveExtras, csExtras]: [ArrayBuffer, Array
             }
         }
     } catch { /* ignore */ }
+
+    const aliases: Array<[string, string]> = [
+        ['/rodir/cstrike/sound/weapons/AA12_Buster_Select.WAV', 'weapons/AA12_Select.wav'],
+        ['/rodir/cstrike/sound/weapons/Thompson-InfernalDragon_Select.WAV', 'weapons/THOMPSON_DRUM_SELECT.wav'],
+        ['/rodir/cstrike/sound/weapons/BCAxeBeast_Attack_1.wav', 'suic_sounds/NEAR/AXE/AXE_ATTACK_1.wav'],
+        ['/rodir/cstrike/sound/weapons/BCAxeBeast_Attack_2.wav', 'suic_sounds/NEAR/AXE/AXE_ATTACK_2.wav'],
+        ['/rodir/cstrike/sound/weapons/BCAxeBeast_Attack_3.wav', 'suic_sounds/NEAR/AXE/AXE_ATTACK_3.wav'],
+        ['/rodir/cstrike/sound/weapons/BCAxeBeast_draw.wav', 'suic_sounds/NEAR/AXE/AXE_SELECT.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/MAIN/AK47-VIP/AK47-VIP_Reload.WAV', 'suic_sounds/MAIN/AK47-VIP/AK47-BEAST_RELOAD.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/MAIN/AK47_NOBLEGOLD/akk.WAV', 'suic_sounds/MAIN/AK47-VIP/akk.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/MAIN/SteyrTMP/55.WAV', 'suic_sounds/MAIN/SteyrTMP/SteyrTMP_ClipOut.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/MAIN/SteyrTMP/00.WAV', 'suic_sounds/MAIN/SteyrTMP/SteyrTMP_ClipIn.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/MAIN/RPK/200.WAV', 'suic_sounds/MAIN/RPK/G_MZC_RPK_CLIPOUT.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/MAIN/RPK/300.WAV', 'suic_sounds/MAIN/RPK/G_MZC_RPK_CLIPIN.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/MINOR/DesertEagleEl/DesertEagleEl_ClipOut.WAV', 'suic_sounds/MINOR/DORADO/1.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/MINOR/DesertEagleEl/DesertEagleEl_ClipIn.WAV', 'suic_sounds/MINOR/DORADO/2.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/THROW/HEGRENADE/HEGRENADE_DRAW.WAV', 'suic_sounds/THROW/HEGRENADE/HEGRENADE_SELECT.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/NANO/JIANGSHINANO_DIE.wav', 'NANO/JIANGSHINANO_DIE.wav'],
+        ['/rodir/cstrike/SUIC_SOUNDS/NANO/TERMINATORDEATH.wav', 'NANO/TERMINATORDEATH.wav'],
+    ];
+    for (const [aliasAbs, targetRel] of aliases) {
+        ensureSoundAlias(fs, aliasAbs, targetRel);
+    }
+
+    for (const mdlPath of suicMdlMemfsPaths) {
+        try {
+            const raw = fs.readFile(mdlPath, { encoding: 'binary' }) as Uint8Array;
+            if (patchMdlSoundEvents(raw)) {
+                fs.writeFile(mdlPath, raw, { canOwn: true });
+            }
+        } catch { /* ignore */ }
+    }
+
     fs.chdir('/rodir');
 }
 
@@ -372,20 +438,8 @@ export function patchMdlHands(
         }
     }
 
-    if (suicSoundCaseMap.size > 0) {
-        // Fix case-sensitive MEMFS sound paths embedded inside Half-Life MDL sequence events
-        const mdlTxt = new TextDecoder('latin1').decode(mdl);
-        const re = /SUIC_SOUNDS\/[^\0\r\n"']+\.wav/gi;
-        let m: RegExpExecArray | null;
-        while ((m = re.exec(mdlTxt)) !== null) {
-            const actual = suicSoundCaseMap.get(m[0].toLowerCase());
-            if (actual && actual.length === m[0].length && actual !== m[0]) {
-                for (let j = 0; j < actual.length; j++) {
-                    mdl[m.index + j] = actual.charCodeAt(j);
-                }
-                changed = true;
-            }
-        }
+    if (soundCaseMap.size > 0 && patchMdlSoundEvents(mdl)) {
+        changed = true;
     }
 
     if (changed) fs.writeFile(full, mdl, { canOwn: true });
@@ -599,5 +653,6 @@ export function playerCommands({
         'rate 100000',
         `cl_cmdrate ${isMobileDevice() || isSafariBrowser() ? '60' : '100'}`,
         `cl_updaterate ${isMobileDevice() || isSafariBrowser() ? '60' : '100'}`,
+        'ex_interp "0.03"',
     ];
 }

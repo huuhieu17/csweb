@@ -339,7 +339,7 @@ export function loadCatalog(gamePathAbs) {
     };
 
     const detectMdlSeqs = (mdlRelPath, slot) => {
-        const out = { fireSeq: -1, knifeSeq: -1 };
+        const out = { fireSeq: -1, fireSeqCount: 1, knifeSeq: -1 };
         if (!mdlRelPath) return out;
         try {
             const b = fs.readFileSync(path.join(gamePathAbs, 'cstrike', mdlRelPath));
@@ -355,10 +355,24 @@ export function loadCatalog(gamePathAbs) {
             for (let i = 1; i < seqs.length; i++) {
                 if (re.test(seqs[i]) && !/knife/i.test(seqs[i])) { out.fireSeq = i; break; }
             }
+            if (out.fireSeq < 0 && slot === 1) {
+                for (let i = 1; i < seqs.length; i++) {
+                    if (/^s1_/i.test(seqs[i])) { out.fireSeq = i; break; }
+                }
+            }
             if (out.fireSeq < 0) {
                 for (let i = 1; i < seqs.length; i++) {
                     if (re.test(seqs[i])) { out.fireSeq = i; break; }
                 }
+            }
+            if (out.fireSeq > 0 && slot !== 3) {
+                let cnt = 0;
+                const countRe = /^s\d_/i.test(seqs[out.fireSeq]) ? /^s\d_/i : re;
+                for (let i = out.fireSeq; i < seqs.length && cnt < 3; i++) {
+                    if (countRe.test(seqs[i]) && !/knife/i.test(seqs[i])) cnt++;
+                    else break;
+                }
+                out.fireSeqCount = Math.max(1, cnt);
             }
             if (slot === 1 || slot === 2) {
                 for (let i = 1; i < seqs.length; i++) {
@@ -451,6 +465,7 @@ export function loadCatalog(gamePathAbs) {
                 wait2,
                 reloadTime,
                 fireSeq: seqs.fireSeq,
+                fireSeqCount: seqs.fireSeqCount,
                 shootSnd: sounds.shootSnd,
                 stabSnd: sounds.stabSnd,
                 hitSnd: sounds.hitSnd,
@@ -765,7 +780,7 @@ export function writeServerWeaponConfig(serverDir, catalog, priorityIds = [], ma
     for (const w of catalog.allWeapons) addId(w.id);
 
     const lines = picked.map(w =>
-        `${w.id}|${w.slot}|${w.copyWpn}|${w.modelPath}|${w.worldModelPath || ''}|${w.clip}|${w.reserve}|${w.dmgMult}|${w.moveSpeed}|${w.knockback ?? 1.0}|${w.interval1 || 0}|${w.reloadTime || 0}|${w.fireSeq ?? -1}|${w.shootSnd || ''}|${w.stabSnd || ''}|${w.hitSnd || ''}|${w.specialType ? 1 : 0}|${w.knifeSeq ?? -1}|${w.knifeDmg || 95}|${w.knifeRange || 85}|${w.knifeSnd || ''}|${w.swingSnd || ''}|${w.selectSnd || ''}|${w.interval2 || 0}|${w.wait1 || 0}|${w.wait2 || 0}|${w.knifeDmg2 || 0}|${w.knifeRange2 || 0}|${w.name.replace(/\|/g, ' ')}`,
+        `${w.id}|${w.slot}|${w.copyWpn}|${w.modelPath}|${w.worldModelPath || ''}|${w.clip}|${w.reserve}|${w.dmgMult}|${w.moveSpeed}|${w.knockback ?? 1.0}|${w.interval1 || 0}|${w.reloadTime || 0}|${w.fireSeq ?? -1}|${w.shootSnd || ''}|${w.stabSnd || ''}|${w.hitSnd || ''}|${w.specialType ? 1 : 0}|${w.knifeSeq ?? -1}|${w.knifeDmg || 95}|${w.knifeRange || 85}|${w.knifeSnd || ''}|${w.swingSnd || ''}|${w.selectSnd || ''}|${w.interval2 || 0}|${w.wait1 || 0}|${w.wait2 || 0}|${w.knifeDmg2 || 0}|${w.knifeRange2 || 0}|${w.fireSeqCount ?? 1}|${w.name.replace(/\|/g, ' ')}`,
     );
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, `${lines.join('\n')}\n`, 'utf8');

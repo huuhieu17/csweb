@@ -148,12 +148,18 @@ async function setupServer(cfg) {
     }
 }
 
-function walk(dir, rel, out) {
+function walk(dir, rel, out, seen = new Set()) {
+    let real;
+    try { real = fs.realpathSync(dir); } catch { return; }
+    if (seen.has(real)) return;
+    seen.add(real);
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
         const abs = path.join(dir, ent.name);
         const r = rel ? `${rel}/${ent.name}` : ent.name;
-        if (ent.isDirectory()) walk(abs, r, out);
-        else if (ent.isFile()) out.push({ abs, rel: r });
+        let st;
+        try { st = ent.isSymbolicLink() ? fs.statSync(abs) : null; } catch { continue; }
+        if (ent.isDirectory() || st?.isDirectory()) walk(abs, r, out, seen);
+        else if (ent.isFile() || st?.isFile()) out.push({ abs, rel: r });
     }
 }
 

@@ -1509,7 +1509,7 @@ async function launchGame(activeMap: string, team: number, bag: BagSlots, active
     let bagSends = 0;
     const bagTimer = window.setInterval(() => {
         queueCommands(x, [bagCommand(bag), roleCommand(charId)]);
-        if (++bagSends >= 15) clearInterval(bagTimer);
+        if (++bagSends >= 5) clearInterval(bagTimer);
     }, 2000);
 }
 

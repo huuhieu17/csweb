@@ -34,6 +34,7 @@ new Float:g_WpnWait1[MAX_CF_WEAPONS];
 new Float:g_WpnWait2[MAX_CF_WEAPONS];
 new Float:g_WpnReload[MAX_CF_WEAPONS];
 new g_WpnFireSeq[MAX_CF_WEAPONS];
+new g_WpnFireSeqCount[MAX_CF_WEAPONS];
 new g_WpnShootSnd[MAX_CF_WEAPONS][96];
 new g_WpnStabSnd[MAX_CF_WEAPONS][96];
 new g_WpnHitSnd[MAX_CF_WEAPONS][96];
@@ -63,6 +64,8 @@ new Float:g_JoinBlockUntil[33];
 new g_PreFireAmmo[33];
 new g_PlayerFireIdx[33];
 new Float:g_PlayerFireStamp[33];
+new g_PlayerFireSeqStep[33];
+new g_PlayerShotFxStep[33];
 new Float:g_NextGunMelee[33];
 new g_GunMeleeAction[33];
 new g_GunMeleeEnt[33];
@@ -102,8 +105,8 @@ new const SND_HERO_ATK[] = "suic_sounds/NEAR/HERO/Hero_ATTACK_1.wav";
 new const SND_HERO_STAB[]= "suic_sounds/NEAR/HERO/Hero_STAB.wav";
 new const SND_HERO_HIT[] = "suic_sounds/NEAR/HERO/Hero_Hit.wav";
 new const SND_HERO_SEL[] = "suic_sounds/NEAR/HERO/Hero_SELECT.wav";
-new const SND_ZOM_DIE[]  = "suic_sounds/NANO/JIANGSHINANO_DIE.wav";
-new const SND_TRM_DIE[]  = "suic_sounds/NANO/TERMINATORDEATH.wav";
+new const SND_ZOM_DIE[]  = "NANO/JIANGSHINANO_DIE.wav";
+new const SND_TRM_DIE[]  = "NANO/TERMINATORDEATH.wav";
 new const SND_ROLE_DIE_M[] = "suic_sounds/ROLE/PLAYER/PLAYER_DEATH_SCREAM.wav";
 new const SND_ROLE_DIE_F[] = "suic_sounds/ROLE/PLAYER/PLAYER_DEATH_SCREAM_WOMAN.wav";
 new const SND_ROLE_HIT_F[] = "suic_sounds/ROLE/PLAYER/PLAYER_GUNHIT_SCREAM_WOMAN.wav";
@@ -132,7 +135,7 @@ public plugin_precache() {
 
     new line[512], sSlot[8], sClip[12], sRes[12], sDmg[12], sSpd[12], sKb[12], sInt[12], sRel[12], sSeq[8];
     new sSpec[6], sKSeq[8], sKDmg[12], sKRng[12];
-    new sInt2[12], sW1[12], sW2[12], sKDmg2[12], sKRng2[12];
+    new sInt2[12], sW1[12], sW2[12], sKDmg2[12], sKRng2[12], sFCount[8];
     while (!feof(fp) && g_Count < MAX_CF_WEAPONS) {
         fgets(fp, line, charsmax(line));
         trim(line);
@@ -169,6 +172,7 @@ public plugin_precache() {
         if (!next_token_bar(line, p, sW2, 11)) continue;
         if (!next_token_bar(line, p, sKDmg2, 11)) continue;
         if (!next_token_bar(line, p, sKRng2, 11)) continue;
+        if (!next_token_bar(line, p, sFCount, 7)) continue;
         copy(g_WpnName[i], 47, line[p]);
 
         g_WpnSlot[i] = str_to_num(sSlot);
@@ -185,6 +189,7 @@ public plugin_precache() {
         g_WpnWait2[i] = str_to_float(sW2);
         g_WpnReload[i] = str_to_float(sRel);
         g_WpnFireSeq[i] = str_to_num(sSeq);
+        g_WpnFireSeqCount[i] = clamp(str_to_num(sFCount), 1, 3);
         g_WpnSpecial[i] = str_to_num(sSpec);
         g_WpnKnifeSeq[i] = str_to_num(sKSeq);
         g_WpnKnifeDmg[i] = str_to_float(sKDmg);
@@ -1143,15 +1148,19 @@ public on_gun_fire_post(ent) {
     if (idx < 0 || idx >= g_Count) return HAM_IGNORED;
 
     if (g_WpnInterval[idx] >= 0.04) {
-        set_pdata_float(ent, 46, g_WpnInterval[idx], 4);
-        set_pdata_float(ent, 47, g_WpnInterval[idx], 4);
+        new Float:nextAtk = g_WpnInterval[idx] - 0.004;
+        if (nextAtk < 0.04) nextAtk = 0.04;
+        set_pdata_float(ent, 46, nextAtk, 4);
+        set_pdata_float(ent, 47, nextAtk, 4);
     }
 
     if (g_WpnShootSnd[idx][0]) {
         emit_sound(id, CHAN_WEAPON, g_WpnShootSnd[idx], VOL_NORM, ATTN_NORM, 0, PITCH_NORM);
         if (!is_user_bot(id) && g_WpnFireSeq[idx] > 0) {
+            new cnt = (g_WpnFireSeqCount[idx] > 1) ? g_WpnFireSeqCount[idx] : 1;
+            new seq = g_WpnFireSeq[idx] + (g_PlayerFireSeqStep[id]++ % cnt);
             message_begin(MSG_ONE_UNRELIABLE, SVC_WEAPONANIM, _, id);
-            write_byte(g_WpnFireSeq[idx]);
+            write_byte(seq);
             write_byte(0);
             message_end();
         }
@@ -1162,6 +1171,10 @@ public on_gun_fire_post(ent) {
 }
 
 trace_wall_hit(id, Float:maxDist, decalId, bool:withTracerAndFlash, bool:isVip = false) {
+    new bool:isBot = bool:is_user_bot(id);
+    new step = g_PlayerShotFxStep[id]++;
+    if (isBot && (step % 3) != 0) return;
+
     new Float:org[3], Float:vofs[3], Float:ang[3], Float:fwd[3], Float:start[3], Float:goal[3];
     pev(id, pev_origin, org);
     pev(id, pev_view_ofs, vofs);
@@ -1188,31 +1201,33 @@ trace_wall_hit(id, Float:maxDist, decalId, bool:withTracerAndFlash, bool:isVip =
             iStart[k] = floatround(start[k]);
             iEnd[k] = floatround(hitPos[k]);
         }
-        message_begin(MSG_PVS, SVC_TEMPENTITY, iStart);
-        write_byte(TE_DLIGHT);
-        write_coord(iStart[0]);
-        write_coord(iStart[1]);
-        write_coord(iStart[2]);
-        write_byte(isVip ? 16 : 12);
-        write_byte(255);
-        write_byte(isVip ? 140 : 195);
-        write_byte(isVip ? 45 : 95);
-        write_byte(isVip ? 2 : 1);
-        write_byte(0);
-        message_end();
-
-        if (isVip) {
-            new Float:right[3], iMuz[3];
-            global_get(glb_v_right, right);
-            iMuz[0] = floatround(start[0] + fwd[0] * 24.0 + right[0] * 4.0);
-            iMuz[1] = floatround(start[1] + fwd[1] * 24.0 + right[1] * 4.0);
-            iMuz[2] = floatround(start[2] + fwd[2] * 24.0 - 4.0);
-            message_begin(MSG_PVS, SVC_TEMPENTITY, iMuz);
-            write_byte(TE_SPARKS);
-            write_coord(iMuz[0]);
-            write_coord(iMuz[1]);
-            write_coord(iMuz[2]);
+        if (!isBot && (step & 1) == 0) {
+            message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, _, id);
+            write_byte(TE_DLIGHT);
+            write_coord(iStart[0]);
+            write_coord(iStart[1]);
+            write_coord(iStart[2]);
+            write_byte(isVip ? 16 : 12);
+            write_byte(255);
+            write_byte(isVip ? 140 : 195);
+            write_byte(isVip ? 45 : 95);
+            write_byte(1);
+            write_byte(0);
             message_end();
+
+            if (isVip) {
+                new Float:right[3], iMuz[3];
+                global_get(glb_v_right, right);
+                iMuz[0] = floatround(start[0] + fwd[0] * 24.0 + right[0] * 4.0);
+                iMuz[1] = floatround(start[1] + fwd[1] * 24.0 + right[1] * 4.0);
+                iMuz[2] = floatround(start[2] + fwd[2] * 24.0 - 4.0);
+                message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, _, id);
+                write_byte(TE_SPARKS);
+                write_coord(iMuz[0]);
+                write_coord(iMuz[1]);
+                write_coord(iMuz[2]);
+                message_end();
+            }
         }
 
         message_begin(MSG_PVS, SVC_TEMPENTITY, iStart);
@@ -1226,11 +1241,11 @@ trace_wall_hit(id, Float:maxDist, decalId, bool:withTracerAndFlash, bool:isVip =
         message_end();
     }
 
-    if (frac < 1.0 && (pHit <= 0 || pHit > 32) && engfunc(EngFunc_PointContents, hitPos) != CONTENTS_SKY) {
+    if (!isBot && (step & 1) == 0 && frac < 1.0 && (pHit <= 0 || pHit > 32) && engfunc(EngFunc_PointContents, hitPos) != CONTENTS_SKY) {
         new iHit[3];
         for (new k = 0; k < 3; k++) iHit[k] = floatround(hitPos[k]);
 
-        message_begin(MSG_PVS, SVC_TEMPENTITY, iHit);
+        message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, _, id);
         write_byte(TE_SPARKS);
         write_coord(iHit[0]);
         write_coord(iHit[1]);
@@ -1238,7 +1253,7 @@ trace_wall_hit(id, Float:maxDist, decalId, bool:withTracerAndFlash, bool:isVip =
         message_end();
 
         if (decalId > 0) {
-            message_begin(MSG_BROADCAST, SVC_TEMPENTITY);
+            message_begin(MSG_PVS, SVC_TEMPENTITY, iHit);
             write_byte(TE_WORLDDECAL);
             write_coord(iHit[0]);
             write_coord(iHit[1]);

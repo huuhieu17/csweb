@@ -121,11 +121,11 @@ export class RtcBridge extends EventEmitter {
             }
         });
 
-        let alive = true;
-        ws.on('pong', () => { alive = true; });
+        let missed = 0;
+        ws.on('pong', () => { missed = 0; });
         heartbeat = setInterval(() => {
-            if (!alive) { cleanup('timeout'); return; }
-            alive = false;
+            if (missed >= 3) { cleanup('timeout'); return; }
+            missed += 1;
             try { ws.ping(); } catch { /* */ }
         }, 15000);
 
@@ -171,11 +171,11 @@ export class RtcBridge extends EventEmitter {
             if (!peer.open || !isBinary) return;
             udp.send(Buffer.isBuffer(data) ? data : Buffer.from(data), targetGamePort, '127.0.0.1');
         });
-        let alive = true;
-        ws.on('pong', () => { alive = true; });
+        let missed = 0;
+        ws.on('pong', () => { missed = 0; });
         heartbeat = setInterval(() => {
-            if (!alive) { cleanup('wsnet timeout'); return; }
-            alive = false;
+            if (missed >= 3) { cleanup('wsnet timeout'); return; }
+            missed += 1;
             try { ws.ping(); } catch { /* */ }
         }, 15000);
         ws.on('close', () => cleanup('wsnet closed'));
